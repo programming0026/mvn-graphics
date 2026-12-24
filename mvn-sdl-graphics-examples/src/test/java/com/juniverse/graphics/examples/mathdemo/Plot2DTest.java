@@ -10,6 +10,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
  */
 public class Plot2DTest {
 
+    /** Verifies that axis labels use three significant digits. */
     @Test
     public void axisLabelsUseThreeSignificantDigits() {
         assertEquals("-20", Plot2D.formatNumber(-20.0));

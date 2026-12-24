@@ -1,8 +1,8 @@
 package com.juniverse.graphics.raster;
 
-import com.juniverse.graphics.dto.Rect;
-import com.juniverse.graphics.dto.Viewport;
-import com.juniverse.graphics.style.RasterOperation;
+import com.juniverse.graphics.dto.RectDto;
+import com.juniverse.graphics.dto.ViewportDto;
+import com.juniverse.graphics.enums.RasterOperation;
 
 import java.util.Objects;
 import java.util.function.Supplier;
@@ -16,27 +16,38 @@ import java.util.function.Supplier;
  */
 public final class ViewportCanvas implements Canvas {
 
+    /** Target. */
     private final Supplier<FrameBuffer> target;
-    private final Supplier<Viewport> viewport;
+    /** Viewport. */
+    private final Supplier<ViewportDto> viewport;
 
-    public ViewportCanvas(Supplier<FrameBuffer> target, Supplier<Viewport> viewport) {
+    /**
+     * Creates a new {@code ViewportCanvas}.
+     *
+     * @param target destination of the data
+     * @param viewport the viewport
+     */
+    public ViewportCanvas(Supplier<FrameBuffer> target, Supplier<ViewportDto> viewport) {
         this.target = Objects.requireNonNull(target);
         this.viewport = Objects.requireNonNull(viewport);
     }
 
+    /** {@inheritDoc} */
     @Override
     public int width() {
         return viewport.get().width();
     }
 
+    /** {@inheritDoc} */
     @Override
     public int height() {
         return viewport.get().height();
     }
 
+    /** {@inheritDoc} */
     @Override
-    public Rect drawableBounds() {
-        Viewport vp = viewport.get();
+    public RectDto drawableBounds() {
+        ViewportDto vp = viewport.get();
         FrameBuffer page = target.get();
         int left = -vp.left();
         int top = -vp.top();
@@ -48,12 +59,13 @@ public final class ViewportCanvas implements Canvas {
             right = Math.min(right, vp.width() - 1);
             bottom = Math.min(bottom, vp.height() - 1);
         }
-        return new Rect(left, top, right, bottom);
+        return new RectDto(left, top, right, bottom);
     }
 
+    /** {@inheritDoc} */
     @Override
     public boolean isDrawable(int x, int y) {
-        Viewport vp = viewport.get();
+        ViewportDto vp = viewport.get();
         int ax = vp.left() + x;
         int ay = vp.top() + y;
         if (vp.clip() && !vp.containsAbsolute(ax, ay)) {
@@ -62,24 +74,26 @@ public final class ViewportCanvas implements Canvas {
         return target.get().contains(ax, ay);
     }
 
+    /** {@inheritDoc} */
     @Override
     public void plot(int x, int y, int argb, RasterOperation operation) {
         if (!isDrawable(x, y)) {
             return;
         }
-        Viewport vp = viewport.get();
+        ViewportDto vp = viewport.get();
         FrameBuffer page = target.get();
         int ax = vp.left() + x;
         int ay = vp.top() + y;
         page.set(ax, ay, operation.apply(page.get(ax, ay), argb));
     }
 
+    /** {@inheritDoc} */
     @Override
     public int read(int x, int y) {
         if (!isDrawable(x, y)) {
             return OUTSIDE;
         }
-        Viewport vp = viewport.get();
+        ViewportDto vp = viewport.get();
         return target.get().get(vp.left() + x, vp.top() + y);
     }
 }

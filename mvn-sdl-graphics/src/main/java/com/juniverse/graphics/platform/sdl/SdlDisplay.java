@@ -1,10 +1,10 @@
 package com.juniverse.graphics.platform.sdl;
 
-import com.juniverse.graphics.dto.Size;
-import com.juniverse.graphics.platform.Display;
-import com.juniverse.graphics.dto.DisplaySpec;
+import com.juniverse.graphics.dto.DisplaySpecDto;
+import com.juniverse.graphics.dto.SizeDto;
+import com.juniverse.graphics.enums.ScalingMode;
 import com.juniverse.graphics.exception.PlatformException;
-import com.juniverse.graphics.platform.ScalingMode;
+import com.juniverse.graphics.platform.Display;
 import com.juniverse.graphics.raster.FrameBuffer;
 import org.lwjgl.sdl.SDL_Event;
 import org.lwjgl.sdl.SDL_Rect;
@@ -62,29 +62,42 @@ public final class SdlDisplay implements Display {
 
     /** Space reserved for the title bar and the window borders. */
     private static final int DECORATION_WIDTH = 16;
+    /** Decoration height. */
     private static final int DECORATION_HEIGHT = 64;
     /** Minimum window size when resizing it. */
     private static final int MIN_WINDOW_SIZE = 160;
 
+    /** Window. */
     private final long window;
+    /** Renderer. */
     private final long renderer;
+    /** Identifier. */
     private final int id;
+    /** On close. */
     private final Consumer<SdlDisplay> onClose;
     // The texture and the upload buffer are recreated if the page size changes.
+    /** Texture. */
     private SDL_Texture texture;
+    /** Upload. */
     private ByteBuffer upload;
+    /** Upload pixels. */
     private IntBuffer uploadPixels;
+    /** Width. */
     private int width;
+    /** Height. */
     private int height;
+    /** Scaling mode. */
     private ScalingMode scalingMode = ScalingMode.RESIZE;
+    /** Scale mode. */
     private int scaleMode = -1;
+    /** Closed. */
     private boolean closed;
 
     /**
      * @param spec    window parameters (the size is the BGI logical resolution)
      * @param onClose action to run on close (for example, removing it from the registry)
      */
-    public SdlDisplay(DisplaySpec spec, Consumer<SdlDisplay> onClose) {
+    public SdlDisplay(DisplaySpecDto spec, Consumer<SdlDisplay> onClose) {
         this.width = spec.width();
         this.height = spec.height();
         this.onClose = onClose;
@@ -114,13 +127,15 @@ public final class SdlDisplay implements Display {
         SDL_StartTextInput(window);
     }
 
+    /** {@inheritDoc} */
     @Override
     public int id() {
         return id;
     }
 
+    /** {@inheritDoc} */
     @Override
-    public void present(FrameBuffer page, Size area, int borderArgb) {
+    public void present(FrameBuffer page, SizeDto area, int borderArgb) {
         if (closed) {
             return;
         }
@@ -137,20 +152,22 @@ public final class SdlDisplay implements Display {
         SDL_RenderPresent(renderer);
     }
 
+    /** {@inheritDoc} */
     @Override
-    public Size outputSize() {
+    public SizeDto outputSize() {
         if (!closed) {
             try (MemoryStack stack = MemoryStack.stackPush()) {
                 IntBuffer outputWidth = stack.mallocInt(1);
                 IntBuffer outputHeight = stack.mallocInt(1);
                 if (SDL_GetRenderOutputSize(renderer, outputWidth, outputHeight)) {
-                    return new Size(outputWidth.get(0), outputHeight.get(0));
+                    return new SizeDto(outputWidth.get(0), outputHeight.get(0));
                 }
             }
         }
-        return new Size(width, height);
+        return new SizeDto(width, height);
     }
 
+    /** {@inheritDoc} */
     @Override
     public void setScalingMode(ScalingMode mode) {
         scalingMode = mode;
@@ -181,7 +198,12 @@ public final class SdlDisplay implements Display {
         scaleMode = -1;
     }
 
-    /** Recreates the texture when the page changes size (RESIZE mode). */
+    /**
+     * Recreates the texture when the page changes size (RESIZE mode).
+     *
+     * @param newWidth new width in pixels
+     * @param newHeight new height in pixels
+     */
     private void resizeTexture(int newWidth, int newHeight) {
         SDL_DestroyTexture(texture);
         MemoryUtil.memFree(upload);
@@ -191,6 +213,7 @@ public final class SdlDisplay implements Display {
         applyPresentation();
     }
 
+    /** {@inheritDoc} */
     @Override
     public void setTitle(String title) {
         if (!closed) {
@@ -198,13 +221,18 @@ public final class SdlDisplay implements Display {
         }
     }
 
-    /** Converts the mouse coordinates of an event to BGI coordinates. */
+    /**
+     * Converts the mouse coordinates of an event to BGI coordinates.
+     *
+     * @param event event to process
+     */
     public void toLogicalCoordinates(SDL_Event event) {
         if (!closed) {
             SDL_ConvertEventToRenderCoordinates(renderer, event);
         }
     }
 
+    /** {@inheritDoc} */
     @Override
     public void close() {
         if (closed) {
@@ -240,7 +268,13 @@ public final class SdlDisplay implements Display {
         }
     }
 
-    /** Initial window size: the requested one, or shrunk if it does not fit on the screen. */
+    /**
+     * Initial window size: the requested one, or shrunk if it does not fit on the screen.
+     *
+     * @param width width in pixels
+     * @param height height in pixels
+     * @return the width and the height
+     */
     private static int[] fitToScreen(int width, int height) {
         try (MemoryStack stack = MemoryStack.stackPush()) {
             SDL_Rect usable = SDL_Rect.malloc(stack);
@@ -256,7 +290,13 @@ public final class SdlDisplay implements Display {
         }
     }
 
+    /**
+     * Window position for a BGI coordinate.
+     *
+     * @param coordinate coordinate to adjust
+     * @return the SDL position
+     */
     private static int position(int coordinate) {
-        return coordinate == DisplaySpec.CENTERED ? SDL_WINDOWPOS_CENTERED_MASK : coordinate;
+        return coordinate == DisplaySpecDto.CENTERED ? SDL_WINDOWPOS_CENTERED_MASK : coordinate;
     }
 }

@@ -1,13 +1,24 @@
 package com.juniverse.graphics.examples.bgidemo;
 
-import com.juniverse.graphics.color.BgiColor;
-import com.juniverse.graphics.dto.Viewport;
-import com.juniverse.graphics.text.FontName;
-import com.juniverse.graphics.text.HorizontalAlignment;
-import com.juniverse.graphics.text.TextDirection;
-import com.juniverse.graphics.text.VerticalAlignment;
+import com.juniverse.graphics.dto.ViewportDto;
+import com.juniverse.graphics.enums.BgiColor;
+import com.juniverse.graphics.enums.FontName;
+import com.juniverse.graphics.enums.HorizontalAlignment;
+import com.juniverse.graphics.enums.TextDirection;
+import com.juniverse.graphics.enums.VerticalAlignment;
+import com.juniverse.graphics.examples.util.Constants;
 
-import static com.juniverse.graphics.api.Bgi.*;
+import static com.juniverse.graphics.api.Bgi.clearDevice;
+import static com.juniverse.graphics.api.Bgi.getGraphMode;
+import static com.juniverse.graphics.api.Bgi.getViewSettings;
+import static com.juniverse.graphics.api.Bgi.getch;
+import static com.juniverse.graphics.api.Bgi.outTextXY;
+import static com.juniverse.graphics.api.Bgi.restoreCrtMode;
+import static com.juniverse.graphics.api.Bgi.setBkColor;
+import static com.juniverse.graphics.api.Bgi.setColor;
+import static com.juniverse.graphics.api.Bgi.setGraphMode;
+import static com.juniverse.graphics.api.Bgi.setTextJustify;
+import static com.juniverse.graphics.api.Bgi.setViewport;
 
 /**
  * Mode change demonstration: {@code CRTModeDemo}.
@@ -19,17 +30,25 @@ import static com.juniverse.graphics.api.Bgi.*;
  */
 public final class ModeDemo {
 
+    /** Text line height. */
     private static final int TEXT_LINE_HEIGHT = 16;
 
+    /** Frame. */
     private final DemoFrame frame;
 
+    /**
+     * Creates a new {@code ModeDemo}.
+     *
+     * @param frame shared frame of the demonstration
+     */
     public ModeDemo(DemoFrame frame) {
         this.frame = frame;
     }
 
+    /** Shows how to switch between text and graphics mode. */
     public void crtModeDemo() {
-        frame.mainWindow("SetGraphMode / RestoreCRTMode demo");
-        Viewport vp = getViewSettings();
+        frame.mainWindow(Constants.MODE_DEMO_TITLE);
+        ViewportDto vp = getViewSettings();
         int mode = getGraphMode();
         setTextJustify(HorizontalAlignment.CENTER, VerticalAlignment.CENTER);
         outTextXY((vp.right() - vp.left()) / 2, (vp.bottom() - vp.top()) / 2, "Now you are in graphics mode...");
@@ -41,13 +60,17 @@ public final class ModeDemo {
         getch();
 
         setGraphMode(mode);
-        frame.mainWindow("SetGraphMode / RestoreCRTMode demo");
+        frame.mainWindow(Constants.MODE_DEMO_TITLE);
         setTextJustify(HorizontalAlignment.CENTER, VerticalAlignment.CENTER);
         outTextXY((vp.right() - vp.left()) / 2, (vp.bottom() - vp.top()) / 2, "Back in Graphics Mode...");
         frame.pause();
     }
 
-    /** Simulates the text console: black screen and gray text from the top corner. */
+    /**
+     * Simulates the text console: black screen and gray text from the top corner.
+     *
+     * @param lines lines of text
+     */
     private void showTextModeScreen(String... lines) {
         setViewport(0, 0, frame.maxX(), frame.maxY(), true);
         setBkColor(BgiColor.BLACK);

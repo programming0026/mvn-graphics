@@ -13,8 +13,11 @@ import java.util.Objects;
  */
 public final class DrawingContext {
 
+    /** State. */
     private final DrawingState state;
+    /** Canvas. */
     private final Canvas canvas;
+    /** Observer. */
     private final SurfaceObserver observer;
 
     /**
@@ -28,14 +31,29 @@ public final class DrawingContext {
         this.observer = Objects.requireNonNull(observer);
     }
 
+    /**
+     * Graphics state of the current window.
+     *
+     * @return the state
+     */
     public DrawingState state() {
         return state;
     }
 
+    /**
+     * Canvas.
+     *
+     * @return the canvas
+     */
     public Canvas canvas() {
         return canvas;
     }
 
+    /**
+     * Observer.
+     *
+     * @return the observer
+     */
     public SurfaceObserver observer() {
         return observer;
     }

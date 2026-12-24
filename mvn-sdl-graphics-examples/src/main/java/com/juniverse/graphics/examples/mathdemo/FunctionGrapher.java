@@ -1,17 +1,33 @@
 package com.juniverse.graphics.examples.mathdemo;
 
-import com.juniverse.graphics.color.BgiColor;
-import com.juniverse.graphics.platform.ScalingMode;
-import com.juniverse.graphics.style.FillPattern;
-import com.juniverse.graphics.text.FontName;
-import com.juniverse.graphics.text.TextDirection;
+import com.juniverse.graphics.enums.BgiColor;
+import com.juniverse.graphics.enums.FillPattern;
+import com.juniverse.graphics.enums.FontName;
+import com.juniverse.graphics.enums.ScalingMode;
+import com.juniverse.graphics.enums.TextDirection;
+import com.juniverse.graphics.examples.util.Constants;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import java.util.Locale;
 import java.util.function.DoubleUnaryOperator;
 
-import static com.juniverse.graphics.api.Bgi.*;
+import static com.juniverse.graphics.api.Bgi.DETECT;
+import static com.juniverse.graphics.api.Bgi.GR_OK;
+import static com.juniverse.graphics.api.Bgi.bar3d;
+import static com.juniverse.graphics.api.Bgi.clearDevice;
+import static com.juniverse.graphics.api.Bgi.closeGraph;
+import static com.juniverse.graphics.api.Bgi.getMaxX;
+import static com.juniverse.graphics.api.Bgi.getMaxY;
+import static com.juniverse.graphics.api.Bgi.getch;
+import static com.juniverse.graphics.api.Bgi.graphResult;
+import static com.juniverse.graphics.api.Bgi.initGraph;
+import static com.juniverse.graphics.api.Bgi.outTextXY;
+import static com.juniverse.graphics.api.Bgi.setColor;
+import static com.juniverse.graphics.api.Bgi.setFillStyle;
+import static com.juniverse.graphics.api.Bgi.setTextStyle;
+import static com.juniverse.graphics.api.Bgi.setWindowScaling;
+import static com.juniverse.graphics.api.Bgi.setWindowTitle;
 
 /**
  * Function grapher.
@@ -24,10 +40,12 @@ import static com.juniverse.graphics.api.Bgi.*;
  */
 public final class FunctionGrapher {
 
+    /** Logger of this class. */
     private static final Logger LOG = LoggerFactory.getLogger(FunctionGrapher.class);
 
     /** Function to graph (equivalent to {@code float f(float)}). */
     private static final DoubleUnaryOperator FUNCTION = x -> x * x * x;
+    /** Function name. */
     private static final String FUNCTION_NAME = "x^3";
 
     /**
@@ -35,16 +53,27 @@ public final class FunctionGrapher {
      * axes and their numbers (in the original it was at (5, 1), above the X axis).
      */
     private static final double TITLE_X = -19.0;
+    /** Title y. */
     private static final double TITLE_Y = 19.0;
 
+    /** From. */
     private static final double FROM = -20.0;
+    /** To. */
     private static final double TO = 20.0;
+    /** Step. */
     private static final double STEP = 0.25;
+    /** Row height. */
     private static final int ROW_HEIGHT = 10;
 
+    /** Utility class: it is not instantiated. */
     private FunctionGrapher() {
     }
 
+    /**
+     * Entry point of the program.
+     *
+     * @param args the args
+     */
     public static void main(String[] args) {
         initGraph(DETECT, 0, "");
         if (graphResult() != GR_OK) {
@@ -83,14 +112,14 @@ public final class FunctionGrapher {
         setColor(BgiColor.YELLOW);
         outTextXY(250, 0, "X");
         outTextXY(350, 0, "Y");
-        outTextXY(420, 465, "Press a key to continue...");
+        outTextXY(420, 465, Constants.PRESS_KEY_TO_CONTINUE);
         outTextXY(60, getMaxY() / 2, "Table -> ");
 
         setColor(BgiColor.LIGHT_GREEN);
         int row = ROW_HEIGHT;
         for (double x = FROM; x <= TO; x += STEP, row += ROW_HEIGHT) {
-            outTextXY(230, row, String.format(Locale.ROOT, "%1.3f", x));
-            outTextXY(330, row, String.format(Locale.ROOT, "%1.3f", FUNCTION.applyAsDouble(x)));
+            outTextXY(230, row, String.format(Locale.ROOT, Constants.THREE_DECIMALS_FORMAT, x));
+            outTextXY(330, row, String.format(Locale.ROOT, Constants.THREE_DECIMALS_FORMAT, FUNCTION.applyAsDouble(x)));
         }
     }
 }

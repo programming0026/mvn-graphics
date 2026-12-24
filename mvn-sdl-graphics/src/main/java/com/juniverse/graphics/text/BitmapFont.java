@@ -18,7 +18,9 @@ public final class BitmapFont {
     /** Width and height of each glyph in pixels. */
     public static final int GLYPH_SIZE = 8;
 
+    /** First ascii. */
     private static final char FIRST_ASCII = ' ';
+    /** Fallback. */
     private static final char FALLBACK = '?';
 
     /** Glyphs from U+0020 to U+007E. */
@@ -142,6 +144,7 @@ public final class BitmapFont {
         EXTRA.put('¡', new int[]{0x18, 0x00, 0x18, 0x18, 0x3C, 0x3C, 0x18, 0x00});
     }
 
+    /** Utility class: it is not instantiated. */
     private BitmapFont() {
     }
 
@@ -151,17 +154,31 @@ public final class BitmapFont {
      * <p>
      * Looks first in ASCII, then in the Spanish characters and finally
      * in the rest of DOS code page 437 ({@link Cp437Glyphs}).
+     *
+     * @param character character to process
+     * @return the rows
      */
     public static int[] glyph(char character) {
         int[] found = find(character);
         return found != null ? found : ASCII[FALLBACK - FIRST_ASCII];
     }
 
-    /** Tells whether the font has its own glyph for the character (without using {@code '?'}). */
+    /**
+     * Tells whether the font has its own glyph for the character (without using {@code '?'}).
+     *
+     * @param character character to process
+     * @return {@code true} if there is
+     */
     public static boolean hasGlyph(char character) {
         return find(character) != null;
     }
 
+    /**
+     * Looks up the glyph of a character.
+     *
+     * @param character character to process
+     * @return the rows, or {@code null}
+     */
     private static int[] find(char character) {
         if (character >= FIRST_ASCII && character < FIRST_ASCII + ASCII.length) {
             return ASCII[character - FIRST_ASCII];
@@ -170,7 +187,14 @@ public final class BitmapFont {
         return extra != null ? extra : Cp437Glyphs.glyph(character);
     }
 
-    /** Tells whether pixel (x, y) of the glyph is on. */
+    /**
+     * Tells whether pixel (x, y) of the glyph is on.
+     *
+     * @param glyph rows of the glyph
+     * @param x x coordinate, in pixels
+     * @param y y coordinate, in pixels
+     * @return {@code true} if it is
+     */
     public static boolean isSet(int[] glyph, int x, int y) {
         return (glyph[y] & (1 << x)) != 0;
     }

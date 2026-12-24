@@ -1,14 +1,17 @@
 package com.juniverse.graphics.color;
 
-import com.juniverse.graphics.style.RasterOperation;
+import com.juniverse.graphics.enums.BgiColor;
+import com.juniverse.graphics.enums.RasterOperation;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+/** Tests of {@code Palette}. */
 public class PaletteTest {
 
+    /** Verifies that BGI colors map to default RGB. */
     @Test
     public void bgiColorsMapToDefaultRgb() {
         Palette palette = new Palette();
@@ -16,6 +19,7 @@ public class PaletteTest {
         assertEquals(BgiColor.RED.code(), palette.toColorCode(0xFFA80000));
     }
 
+    /** Verifies that RGB codes round trip. */
     @Test
     public void rgbCodesRoundTrip() {
         Palette palette = new Palette();
@@ -26,6 +30,7 @@ public class PaletteTest {
         assertEquals(code, palette.toColorCode(0xFF010203));
     }
 
+    /** Verifies that set RGB changes entry. */
     @Test
     public void setRgbChangesEntry() {
         Palette palette = new Palette();
@@ -35,6 +40,7 @@ public class PaletteTest {
         assertEquals(BgiColor.BLUE.defaultRgb(), palette.toRgb(1));
     }
 
+    /** Verifies that xor twice restores original. */
     @Test
     public void xorTwiceRestoresOriginal() {
         int destination = 0xFF123456;

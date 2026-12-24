@@ -1,13 +1,25 @@
 package com.juniverse.graphics.examples.bgidemo;
 
-import com.juniverse.graphics.dto.Viewport;
+import com.juniverse.graphics.dto.ViewportDto;
+import com.juniverse.graphics.enums.FillPattern;
+import com.juniverse.graphics.enums.RasterOperation;
 import com.juniverse.graphics.image.BgiImage;
-import com.juniverse.graphics.style.FillPattern;
-import com.juniverse.graphics.style.RasterOperation;
 
 import java.util.Random;
 
-import static com.juniverse.graphics.api.Bgi.*;
+import static com.juniverse.graphics.api.Bgi.circle;
+import static com.juniverse.graphics.api.Bgi.delay;
+import static com.juniverse.graphics.api.Bgi.ellipse;
+import static com.juniverse.graphics.api.Bgi.fillEllipse;
+import static com.juniverse.graphics.api.Bgi.getImage;
+import static com.juniverse.graphics.api.Bgi.getMaxColor;
+import static com.juniverse.graphics.api.Bgi.getPixel;
+import static com.juniverse.graphics.api.Bgi.getViewSettings;
+import static com.juniverse.graphics.api.Bgi.kbhit;
+import static com.juniverse.graphics.api.Bgi.line;
+import static com.juniverse.graphics.api.Bgi.putImage;
+import static com.juniverse.graphics.api.Bgi.putPixel;
+import static com.juniverse.graphics.api.Bgi.setFillStyle;
 
 /**
  * Pixel and image demonstrations: {@code PutPixelDemo} and
@@ -15,7 +27,9 @@ import static com.juniverse.graphics.api.Bgi.*;
  */
 public final class PixelDemos {
 
+    /** Pixel seed. */
     private static final int PIXEL_SEED = 1958;
+    /** Pixel count. */
     private static final int PIXEL_COUNT = 5000;
     /**
      * On a PC of that era, putting and removing 5000 points took several
@@ -23,12 +37,19 @@ public final class PixelDemos {
      * so it is drawn in batches with a small pause so that it can be appreciated.
      */
     private static final int PIXELS_PER_STEP = 50;
+    /** Step delay milliseconds. */
     private static final int STEP_DELAY_MILLIS = 20;
     /** Time the complete field of points is shown before erasing it. */
     private static final int FULL_FIELD_MILLIS = 1500;
 
+    /** Frame. */
     private final DemoFrame frame;
 
+    /**
+     * Creates a new {@code PixelDemos}.
+     *
+     * @param frame shared frame of the demonstration
+     */
     public PixelDemos(DemoFrame frame) {
         this.frame = frame;
     }
@@ -39,7 +60,7 @@ public final class PixelDemos {
      */
     public void putPixelDemo() {
         frame.mainWindow("PutPixel / GetPixel Demonstration");
-        Viewport vp = getViewSettings();
+        ViewportDto vp = getViewSettings();
         int height = vp.bottom() - vp.top();
         int width = vp.right() - vp.left();
 
@@ -65,7 +86,11 @@ public final class PixelDemos {
         frame.pause();
     }
 
-    /** Makes a small pause every {@link #PIXELS_PER_STEP} points so the progress is visible. */
+    /**
+     * Makes a small pause every {@link #PIXELS_PER_STEP} points so the progress is visible.
+     *
+     * @param index position, starting at 0
+     */
     private static void paceDrawing(int index) {
         if ((index + 1) % PIXELS_PER_STEP == 0) {
             delay(STEP_DELAY_MILLIS);
@@ -79,7 +104,7 @@ public final class PixelDemos {
         final int startY = 50;
 
         frame.mainWindow("GetImage / PutImage Demonstration");
-        Viewport vp = getViewSettings();
+        ViewportDto vp = getViewSettings();
 
         setFillStyle(FillPattern.SOLID, getMaxColor());
         fillEllipse(startX, startY, radius, (radius / 3) + 2);
@@ -107,9 +132,9 @@ public final class PixelDemos {
         int y = frame.maxY() / 2;
         int pauseTime = 70;
         while (!kbhit()) {
-            putImage(x, y, saucer, RasterOperation.XOR); // draws
+            putImage(x, y, saucer, RasterOperation.XOR);
             delay(pauseTime);
-            putImage(x, y, saucer, RasterOperation.XOR); // erases
+            putImage(x, y, saucer, RasterOperation.XOR);
 
             int step = frame.random(2 * radius);
             if ((step / 2) % 2 != 0) {

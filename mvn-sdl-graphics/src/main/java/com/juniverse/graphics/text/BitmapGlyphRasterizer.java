@@ -1,6 +1,6 @@
 package com.juniverse.graphics.text;
 
-import com.juniverse.graphics.dto.FontSpec;
+import com.juniverse.graphics.dto.FontSpecDto;
 
 /**
  * Rasterizer based on the {@link BitmapFont} bitmap font.
@@ -12,8 +12,9 @@ import com.juniverse.graphics.dto.FontSpec;
  */
 public final class BitmapGlyphRasterizer implements GlyphRasterizer {
 
+    /** {@inheritDoc} */
     @Override
-    public TextMask render(String text, FontSpec spec) {
+    public TextMask render(String text, FontSpecDto spec) {
         double scaleY = spec.pixelSize() / BitmapFont.GLYPH_SIZE;
         double scaleX = scaleY * spec.stretchX();
         int cellWidth = Math.max(1, (int) Math.round(BitmapFont.GLYPH_SIZE * scaleX));

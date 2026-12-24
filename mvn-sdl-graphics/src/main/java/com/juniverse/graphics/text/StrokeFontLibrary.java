@@ -1,7 +1,10 @@
 package com.juniverse.graphics.text;
 
-import com.juniverse.graphics.dto.FontSpec;
+import com.juniverse.graphics.dto.FontSpecDto;
+import com.juniverse.graphics.enums.FontName;
 import com.juniverse.graphics.exception.FontLoadException;
+import com.juniverse.graphics.util.Constants;
+
 import java.io.IOException;
 import java.io.InputStream;
 import java.util.ArrayList;
@@ -18,12 +21,16 @@ public final class StrokeFontLibrary implements StrokeFontSource, UserFontRegist
     /** Maximum number of user fonts, as in SDL_bgi. */
     public static final int MAX_USER_FONTS = 20;
 
+    /** Codec. */
     private final StrokeFontCodec codec = new StrokeFontCodec();
+    /** Bundled. */
     private final Map<FontName, StrokeFont> bundled = new EnumMap<>(FontName.class);
+    /** User fonts. */
     private final List<StrokeFont> userFonts = new ArrayList<>();
 
+    /** {@inheritDoc} */
     @Override
-    public synchronized StrokeFont load(FontSpec spec) {
+    public synchronized StrokeFont load(FontSpecDto spec) {
         if (spec.font() == FontName.USER) {
             int index = spec.userFont() - FontName.USER.ordinal();
             if (index < 0 || index >= userFonts.size()) {
@@ -39,6 +46,7 @@ public final class StrokeFontLibrary implements StrokeFontSource, UserFontRegist
         return cached;
     }
 
+    /** {@inheritDoc} */
     @Override
     public synchronized int installUserFont(StrokeFont font) {
         if (userFonts.size() >= MAX_USER_FONTS) {
@@ -48,15 +56,22 @@ public final class StrokeFontLibrary implements StrokeFontSource, UserFontRegist
         return FontName.USER.ordinal() + userFonts.size() - 1;
     }
 
+    /** {@inheritDoc} */
     @Override
     public synchronized boolean hasUserFont(int code) {
         int index = code - FontName.USER.ordinal();
         return index >= 0 && index < userFonts.size();
     }
 
+    /**
+     * Loads a font bundled with the library.
+     *
+     * @param font font to use
+     * @return the font
+     */
     private StrokeFont readBundled(FontName font) {
         if (!font.isStroke()) {
-            throw new FontLoadException("Not a stroke font: " + font);
+            throw new FontLoadException(Constants.NOT_STROKE_FONT_MESSAGE + font);
         }
         String path = "/fonts/" + font.resourceName() + ".fnt";
         try (InputStream in = StrokeFontLibrary.class.getResourceAsStream(path)) {

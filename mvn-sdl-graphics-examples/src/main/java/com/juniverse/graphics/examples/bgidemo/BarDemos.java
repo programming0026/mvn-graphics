@@ -1,13 +1,27 @@
 package com.juniverse.graphics.examples.bgidemo;
 
-import com.juniverse.graphics.dto.Viewport;
-import com.juniverse.graphics.style.FillPattern;
-import com.juniverse.graphics.text.FontName;
-import com.juniverse.graphics.text.HorizontalAlignment;
-import com.juniverse.graphics.text.TextDirection;
-import com.juniverse.graphics.text.VerticalAlignment;
+import com.juniverse.graphics.dto.ViewportDto;
+import com.juniverse.graphics.enums.FillPattern;
+import com.juniverse.graphics.enums.FontName;
+import com.juniverse.graphics.enums.HorizontalAlignment;
+import com.juniverse.graphics.enums.TextDirection;
+import com.juniverse.graphics.enums.VerticalAlignment;
+import com.juniverse.graphics.examples.util.Constants;
 
-import static com.juniverse.graphics.api.Bgi.*;
+import static com.juniverse.graphics.api.Bgi.bar3d;
+import static com.juniverse.graphics.api.Bgi.bar;
+import static com.juniverse.graphics.api.Bgi.getMaxX;
+import static com.juniverse.graphics.api.Bgi.getMaxY;
+import static com.juniverse.graphics.api.Bgi.getViewSettings;
+import static com.juniverse.graphics.api.Bgi.kbhit;
+import static com.juniverse.graphics.api.Bgi.line;
+import static com.juniverse.graphics.api.Bgi.outTextXY;
+import static com.juniverse.graphics.api.Bgi.rectangle;
+import static com.juniverse.graphics.api.Bgi.setColor;
+import static com.juniverse.graphics.api.Bgi.setFillStyle;
+import static com.juniverse.graphics.api.Bgi.setTextJustify;
+import static com.juniverse.graphics.api.Bgi.setViewport;
+import static com.juniverse.graphics.api.Bgi.textHeight;
 
 /**
  * Bar demonstrations: {@code Bar3DDemo}, {@code BarDemo} and
@@ -15,12 +29,21 @@ import static com.juniverse.graphics.api.Bgi.*;
  */
 public final class BarDemos {
 
+    /** Bar 3 d heights. */
     private static final int[] BAR3D_HEIGHTS = {1, 3, 5, 4, 3, 2, 1, 5, 4, 2, 3};
+    /** Bar heights. */
     private static final int[] BAR_HEIGHTS = {1, 3, 5, 2, 4};
+    /** Bar styles. */
     private static final int[] BAR_STYLES = {1, 3, 10, 5, 9, 1};
 
+    /** Frame. */
     private final DemoFrame frame;
 
+    /**
+     * Creates a new {@code BarDemos}.
+     *
+     * @param frame shared frame of the demonstration
+     */
     public BarDemos(DemoFrame frame) {
         this.frame = frame;
     }
@@ -30,7 +53,7 @@ public final class BarDemos {
         frame.mainWindow("Bar 3-D / Rectangle Demonstration");
 
         int h = 3 * textHeight("H");
-        Viewport vp = getViewSettings();
+        ViewportDto vp = getViewSettings();
         setTextJustify(HorizontalAlignment.CENTER, VerticalAlignment.TOP);
         frame.changeTextStyle(FontName.TRIPLEX, TextDirection.HORIZONTAL, 4);
         outTextXY(frame.maxX() / 2, 6, "These are 3-D Bars");
@@ -67,7 +90,7 @@ public final class BarDemos {
         frame.mainWindow("Bar / Rectangle demonstration");
 
         int h = 3 * textHeight("H");
-        Viewport vp = getViewSettings();
+        ViewportDto vp = getViewSettings();
         setTextJustify(HorizontalAlignment.CENTER, VerticalAlignment.TOP);
         frame.changeTextStyle(FontName.TRIPLEX, TextDirection.HORIZONTAL, 4);
         outTextXY(frame.maxX() / 2, 6, "These are 2-D Bars");
@@ -102,7 +125,7 @@ public final class BarDemos {
     /** Bars of random colors and sizes until a key is pressed (RandomBars). */
     public void randomBars() {
         frame.mainWindow("Random Bars");
-        frame.statusLine("Esc aborts or press a key...");
+        frame.statusLine(Constants.ESC_OR_KEY_HINT);
         while (!kbhit()) {
             int color = frame.random(frame.maxColors() - 1) + 1;
             setColor(color);
@@ -113,7 +136,13 @@ public final class BarDemos {
         frame.pause();
     }
 
-    /** Ticks and numbers 0..5 of the vertical axis. */
+    /**
+     * Ticks and numbers 0..5 of the vertical axis.
+     *
+     * @param h height of the axis
+     * @param areaHeight height of the plot area
+     * @param yStep vertical distance between marks
+     */
     private static void drawYAxisLabels(int h, int areaHeight, int yStep) {
         int j = areaHeight - h;
         setTextJustify(HorizontalAlignment.CENTER, VerticalAlignment.CENTER);

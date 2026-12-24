@@ -1,14 +1,24 @@
 package com.juniverse.graphics.examples.mathdemo;
 
-import com.juniverse.graphics.color.BgiColor;
-import com.juniverse.graphics.platform.ScalingMode;
-import com.juniverse.graphics.style.FillPattern;
+import com.juniverse.graphics.enums.BgiColor;
+import com.juniverse.graphics.enums.FillPattern;
+import com.juniverse.graphics.enums.ScalingMode;
+import com.juniverse.graphics.examples.enums.Segment;
 
 import java.util.EnumSet;
 import java.util.List;
 import java.util.Set;
 
-import static com.juniverse.graphics.api.Bgi.*;
+import static com.juniverse.graphics.api.Bgi.DETECT;
+import static com.juniverse.graphics.api.Bgi.closeGraph;
+import static com.juniverse.graphics.api.Bgi.delay;
+import static com.juniverse.graphics.api.Bgi.getch;
+import static com.juniverse.graphics.api.Bgi.initGraph;
+import static com.juniverse.graphics.api.Bgi.outTextXY;
+import static com.juniverse.graphics.api.Bgi.setColor;
+import static com.juniverse.graphics.api.Bgi.setFillStyle;
+import static com.juniverse.graphics.api.Bgi.setWindowScaling;
+import static com.juniverse.graphics.api.Bgi.setWindowTitle;
 
 /**
  * Simulates a 7-segment display that counts from 00 to 19.
@@ -29,45 +39,15 @@ public final class SevenSegmentDisplay {
     /** Color of an off segment ({@code setfillstyle(1, 0)}). */
     private static final BgiColor OFF_COLOR = BgiColor.BLACK;
 
+    /** Tens x. */
     private static final int TENS_X = 220;
+    /** Units x. */
     private static final int UNITS_X = 330;
+    /** Digit y. */
     private static final int DIGIT_Y = 150;
+    /** Step milliseconds. */
     private static final int STEP_MILLIS = 1000;
 
-    /**
-     * Segments of the display. Coordinates are relative to the corner of the
-     * digit; the fill starts 2 pixels inside the top-left
-     * corner, same as in the original.
-     */
-    private enum Segment {
-        A(0, 0, 60, 15),
-        B(65, 20, 80, 80),
-        C(65, 105, 80, 165),
-        D(0, 170, 60, 185),
-        E(-20, 105, -5, 165),
-        F(-20, 20, -5, 80),
-        G(0, 85, 60, 100);
-
-        private static final int SEED_OFFSET = 2;
-
-        private final int left;
-        private final int top;
-        private final int right;
-        private final int bottom;
-
-        private Segment(int left, int top, int right, int bottom) {
-            this.left = left;
-            this.top = top;
-            this.right = right;
-            this.bottom = bottom;
-        }
-
-        /** Draws the outline and fills it with the current fill style. */
-        public void draw(int originX, int originY) {
-            rectangle(originX + left, originY + top, originX + right, originY + bottom);
-            floodFill(originX + left + SEED_OFFSET, originY + top + SEED_OFFSET, OUTLINE_COLOR);
-        }
-    }
 
     /** On segments for each digit (equivalent to the switch of num()). */
     private static final List<Set<Segment>> DIGITS = List.of(
@@ -82,9 +62,15 @@ public final class SevenSegmentDisplay {
             EnumSet.allOf(Segment.class),
             EnumSet.of(Segment.A, Segment.B, Segment.C, Segment.D, Segment.F, Segment.G));
 
+    /** Utility class: it is not instantiated. */
     private SevenSegmentDisplay() {
     }
 
+    /**
+     * Entry point of the program.
+     *
+     * @param args the args
+     */
     public static void main(String[] args) {
         initGraph(DETECT, 0, "");
         try {
@@ -107,15 +93,21 @@ public final class SevenSegmentDisplay {
         }
     }
 
-    /** Shows a digit with its corner at (x, y) (equivalent to display()). */
+    /**
+     * Shows a digit with its corner at (x, y) (equivalent to display()).
+     *
+     * @param x x coordinate, in pixels
+     * @param y y coordinate, in pixels
+     * @param digit digit from 0 to 9
+     */
     private static void showDigit(int x, int y, int digit) {
         setFillStyle(FillPattern.SOLID, OFF_COLOR);
         for (Segment segment : Segment.values()) {
-            segment.draw(x, y);
+            segment.draw(x, y, OUTLINE_COLOR);
         }
         setFillStyle(FillPattern.SOLID, LIT_COLOR);
         for (Segment segment : DIGITS.get(digit)) {
-            segment.draw(x, y);
+            segment.draw(x, y, OUTLINE_COLOR);
         }
     }
 }

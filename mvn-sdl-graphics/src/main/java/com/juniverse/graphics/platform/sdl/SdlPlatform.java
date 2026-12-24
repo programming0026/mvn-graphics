@@ -2,10 +2,10 @@ package com.juniverse.graphics.platform.sdl;
 
 import com.juniverse.graphics.dto.InputEvent;
 import com.juniverse.graphics.platform.Display;
-import com.juniverse.graphics.dto.DisplaySpec;
+import com.juniverse.graphics.dto.DisplaySpecDto;
 import com.juniverse.graphics.platform.Platform;
 import com.juniverse.graphics.exception.PlatformException;
-import com.juniverse.graphics.dto.ScreenSize;
+import com.juniverse.graphics.dto.ScreenSizeDto;
 import org.lwjgl.sdl.SDL_Event;
 import org.lwjgl.sdl.SDL_Rect;
 import org.lwjgl.system.MemoryStack;
@@ -35,8 +35,11 @@ import static org.lwjgl.sdl.SDLVideo.SDL_GetPrimaryDisplay;
  */
 public final class SdlPlatform implements Platform {
 
+    /** Event. */
     private final SDL_Event event = SDL_Event.malloc();
+    /** Displays. */
     private final Map<Integer, SdlDisplay> displays = new HashMap<>();
+    /** Closed. */
     private boolean closed;
 
     /**
@@ -51,14 +54,16 @@ public final class SdlPlatform implements Platform {
         }
     }
 
+    /** {@inheritDoc} */
     @Override
-    public Display openDisplay(DisplaySpec spec) {
+    public Display openDisplay(DisplaySpecDto spec) {
         ensureOpen();
         SdlDisplay display = new SdlDisplay(spec, disposed -> displays.remove(disposed.id()));
         displays.put(display.id(), display);
         return display;
     }
 
+    /** {@inheritDoc} */
     @Override
     public void pollEvents(Consumer<InputEvent> consumer) {
         ensureOpen();
@@ -68,23 +73,26 @@ public final class SdlPlatform implements Platform {
         }
     }
 
+    /** {@inheritDoc} */
     @Override
-    public ScreenSize screenSize() {
+    public ScreenSizeDto screenSize() {
         ensureOpen();
         try (MemoryStack stack = MemoryStack.stackPush()) {
             SDL_Rect bounds = SDL_Rect.malloc(stack);
             if (!SDL_GetDisplayBounds(SDL_GetPrimaryDisplay(), bounds)) {
                 throw new PlatformException("Could not get the screen size: " + SDL_GetError());
             }
-            return new ScreenSize(bounds.w(), bounds.h());
+            return new ScreenSizeDto(bounds.w(), bounds.h());
         }
     }
 
+    /** {@inheritDoc} */
     @Override
     public void showErrorMessage(String title, String message) {
         SDL_ShowSimpleMessageBox(SDL_MESSAGEBOX_ERROR, title, message, 0L);
     }
 
+    /** {@inheritDoc} */
     @Override
     public void close() {
         if (closed) {
@@ -111,6 +119,7 @@ public final class SdlPlatform implements Platform {
         }
     }
 
+    /** Fails if the platform was already closed. */
     private void ensureOpen() {
         if (closed) {
             throw new PlatformException("The SDL platform has already been closed");

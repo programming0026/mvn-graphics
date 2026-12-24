@@ -1,17 +1,33 @@
 package com.juniverse.graphics.examples.bgidemo;
 
-import com.juniverse.graphics.color.BgiColor;
-import com.juniverse.graphics.dto.Point;
-import com.juniverse.graphics.dto.Viewport;
-import com.juniverse.graphics.style.FillPattern;
-import com.juniverse.graphics.style.LineStyle;
-import com.juniverse.graphics.text.HorizontalAlignment;
-import com.juniverse.graphics.text.VerticalAlignment;
+import com.juniverse.graphics.dto.PointDto;
+import com.juniverse.graphics.dto.ViewportDto;
+import com.juniverse.graphics.enums.BgiColor;
+import com.juniverse.graphics.enums.FillPattern;
+import com.juniverse.graphics.enums.HorizontalAlignment;
+import com.juniverse.graphics.enums.LineStyle;
+import com.juniverse.graphics.enums.VerticalAlignment;
 
+import com.juniverse.graphics.examples.util.Constants;
 import java.util.ArrayList;
 import java.util.List;
 
-import static com.juniverse.graphics.api.Bgi.*;
+import static com.juniverse.graphics.api.Bgi.NORM_WIDTH;
+import static com.juniverse.graphics.api.Bgi.THICK_WIDTH;
+import static com.juniverse.graphics.api.Bgi.bar;
+import static com.juniverse.graphics.api.Bgi.circle;
+import static com.juniverse.graphics.api.Bgi.fillPoly;
+import static com.juniverse.graphics.api.Bgi.getViewSettings;
+import static com.juniverse.graphics.api.Bgi.line;
+import static com.juniverse.graphics.api.Bgi.lineRel;
+import static com.juniverse.graphics.api.Bgi.lineTo;
+import static com.juniverse.graphics.api.Bgi.moveRel;
+import static com.juniverse.graphics.api.Bgi.moveTo;
+import static com.juniverse.graphics.api.Bgi.outTextXY;
+import static com.juniverse.graphics.api.Bgi.setColor;
+import static com.juniverse.graphics.api.Bgi.setFillStyle;
+import static com.juniverse.graphics.api.Bgi.setLineStyle;
+import static com.juniverse.graphics.api.Bgi.setTextJustify;
 
 /**
  * Line demonstrations: {@code LineRelDemo}, {@code LineToDemo},
@@ -19,10 +35,17 @@ import static com.juniverse.graphics.api.Bgi.*;
  */
 public final class LineDemos {
 
+    /** Chord points. */
     private static final int CHORD_POINTS = 15;
 
+    /** Frame. */
     private final DemoFrame frame;
 
+    /**
+     * Creates a new {@code LineDemos}.
+     *
+     * @param frame shared frame of the demonstration
+     */
     public LineDemos(DemoFrame frame) {
         this.frame = frame;
     }
@@ -30,9 +53,9 @@ public final class LineDemos {
     /** Draws a "tesseract" with moveRel and lineRel (LineRelDemo). */
     public void lineRelDemo() {
         frame.mainWindow("MoveRel / LineRel Demonstration");
-        frame.statusLine("Press any key to continue, ESC to Abort");
+        frame.statusLine(Constants.CONTINUE_OR_ABORT_HINT);
 
-        Viewport vp = getViewSettings();
+        ViewportDto vp = getViewSettings();
         int cx = (vp.right() - vp.left()) / 2;
         int cy = (vp.bottom() - vp.top()) / 2;
         int h = (vp.bottom() - vp.top()) / 8;
@@ -46,21 +69,21 @@ public final class LineDemos {
 
         setFillStyle(FillPattern.SOLID, BgiColor.WHITE);
         fillPoly(List.of(
-                new Point(cx - dx, cy - dy),
-                new Point(cx - (dx - w), cy - (dy + h)),
-                new Point(cx + dx, cy - (dy + h)),
-                new Point(cx + dx, cy + dy),
-                new Point(cx + (dx - w), cy + (dy + h)),
-                new Point(cx - dx, cy + (dy + h)),
-                new Point(cx - dx, cy - dy)));
+                new PointDto(cx - dx, cy - dy),
+                new PointDto(cx - (dx - w), cy - (dy + h)),
+                new PointDto(cx + dx, cy - (dy + h)),
+                new PointDto(cx + dx, cy + dy),
+                new PointDto(cx + (dx - w), cy + (dy + h)),
+                new PointDto(cx - dx, cy + (dy + h)),
+                new PointDto(cx - dx, cy - dy)));
 
         setFillStyle(FillPattern.SOLID, BgiColor.BLUE);
         fillPoly(List.of(
-                new Point(cx - (w / 2), cy + h),
-                new Point(cx + (w / 2), cy + h),
-                new Point(cx + (w / 2), cy - h),
-                new Point(cx - (w / 2), cy - h),
-                new Point(cx - (w / 2), cy + h)));
+                new PointDto(cx - (w / 2), cy + h),
+                new PointDto(cx + (w / 2), cy + h),
+                new PointDto(cx + (w / 2), cy - h),
+                new PointDto(cx - (w / 2), cy - h),
+                new PointDto(cx - (w / 2), cy + h)));
 
         moveTo(cx - dx, cy - dy);
         lineRel(w, -h);
@@ -95,7 +118,7 @@ public final class LineDemos {
     public void lineToDemo() {
         frame.mainWindow("MoveTo / LineTo Demonstration");
 
-        Viewport vp = getViewSettings();
+        ViewportDto vp = getViewSettings();
         int h = vp.bottom() - vp.top();
         int w = vp.right() - vp.left();
         int centerX = w / 2;
@@ -103,10 +126,10 @@ public final class LineDemos {
         int radius = (int) ((h - 30) / (frame.aspectRatio() * 2));
         int step = 360 / CHORD_POINTS;
 
-        List<Point> points = new ArrayList<>();
+        List<PointDto> points = new ArrayList<>();
         for (int i = 0, angle = 0; i < CHORD_POINTS; i++, angle += step) {
             double radians = Math.toRadians(angle);
-            points.add(new Point(
+            points.add(new PointDto(
                     centerX + (int) (Math.cos(radians) * radius),
                     centerY - (int) (Math.sin(radians) * radius * frame.aspectRatio())));
         }
@@ -125,7 +148,7 @@ public final class LineDemos {
     public void lineStyleDemo() {
         frame.mainWindow("Pre-defined line styles");
 
-        Viewport vp = getViewSettings();
+        ViewportDto vp = getViewSettings();
         int w = vp.right() - vp.left();
         int x = 35;
         int y = 10;
@@ -144,7 +167,17 @@ public final class LineDemos {
         frame.pause();
     }
 
-    private static int drawStyleColumns(int x, int y, int step, Viewport vp, int thickness) {
+    /**
+     * Draws one column of lines for each line style.
+     *
+     * @param x x coordinate, in pixels
+     * @param y y coordinate, in pixels
+     * @param step the step
+     * @param vp the vp
+     * @param thickness line thickness in pixels
+     * @return the x coordinate after the columns
+     */
+    private static int drawStyleColumns(int x, int y, int step, ViewportDto vp, int thickness) {
         setTextJustify(HorizontalAlignment.CENTER, VerticalAlignment.TOP);
         for (int style = 0; style < 4; style++) {
             setLineStyle(LineStyle.fromCode(style), 0, thickness);
@@ -166,7 +199,7 @@ public final class LineDemos {
     public void userLineStyleDemo() {
         frame.mainWindow("User defined line styles");
 
-        Viewport vp = getViewSettings();
+        ViewportDto vp = getViewSettings();
         int h = vp.bottom() - vp.top();
         int x = 4;
         int y = 10;

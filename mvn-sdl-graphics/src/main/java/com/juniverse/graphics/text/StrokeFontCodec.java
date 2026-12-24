@@ -14,9 +14,15 @@ import java.io.OutputStream;
  */
 public final class StrokeFontCodec {
 
+    /** Magic. */
     private static final int MAGIC = 0x42474631;
 
-    /** Writes a font in the bundled format. */
+    /**
+     * Writes a font in the bundled format.
+     *
+     * @param font font to use
+     * @param target destination of the data
+     */
     public void write(StrokeFont font, OutputStream target) throws IOException {
         DataOutputStream out = new DataOutputStream(target);
         out.writeInt(MAGIC);
@@ -34,7 +40,13 @@ public final class StrokeFontCodec {
         out.flush();
     }
 
-    /** Reads a font in the bundled format. */
+    /**
+     * Reads a font in the bundled format.
+     *
+     * @param source origin of the data
+     * @param name name
+     * @return the font
+     */
     public StrokeFont read(InputStream source, String name) {
         try {
             DataInputStream in = new DataInputStream(source);

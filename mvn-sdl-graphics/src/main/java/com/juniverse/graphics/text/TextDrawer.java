@@ -1,11 +1,15 @@
 package com.juniverse.graphics.text;
 
-import com.juniverse.graphics.dto.CharScale;
-import com.juniverse.graphics.dto.FontSpec;
-import com.juniverse.graphics.dto.TextSettings;
 import com.juniverse.graphics.drawing.DrawingContext;
-import com.juniverse.graphics.dto.Point;
-import com.juniverse.graphics.style.RasterOperation;
+import com.juniverse.graphics.dto.CharScaleDto;
+import com.juniverse.graphics.dto.FontSpecDto;
+import com.juniverse.graphics.dto.PointDto;
+import com.juniverse.graphics.dto.TextSettingsDto;
+import com.juniverse.graphics.enums.FontName;
+import com.juniverse.graphics.enums.HorizontalAlignment;
+import com.juniverse.graphics.enums.RasterOperation;
+import com.juniverse.graphics.enums.TextDirection;
+import com.juniverse.graphics.enums.VerticalAlignment;
 
 import java.util.Objects;
 
@@ -17,30 +21,47 @@ import java.util.Objects;
  */
 public final class TextDrawer implements TextOperations {
 
+    /** Context. */
     private final DrawingContext context;
+    /** Text state. */
     private final TextState textState;
+    /** Rasterizer. */
     private final GlyphRasterizer rasterizer;
 
+    /**
+     * Creates a new {@code TextDrawer}.
+     *
+     * @param context the context
+     * @param textState the text state
+     * @param rasterizer the rasterizer
+     */
     public TextDrawer(DrawingContext context, TextState textState, GlyphRasterizer rasterizer) {
         this.context = Objects.requireNonNull(context);
         this.textState = Objects.requireNonNull(textState);
         this.rasterizer = Objects.requireNonNull(rasterizer);
     }
 
+    /** {@inheritDoc} */
     @Override
     public void outText(String text) {
-        Point position = context.state().position();
+        PointDto position = context.state().position();
         outTextXY(position.x(), position.y(), text);
-        TextSettings settings = textState.settings();
+        TextSettingsDto settings = textState.settings();
         if (settings.direction() == TextDirection.HORIZONTAL && settings.horizontal() == HorizontalAlignment.LEFT) {
             context.state().setPosition(position.translate(textWidth(text), 0));
         }
     }
 
+    /**
+     * {@inheritDoc}
+     * <p>
+     * Horizontal text is justified with the metric size (as {@code textwidth} and
+     * {@code textheight}), not with the pixels drawn.
+     */
     @Override
     public void outTextXY(int x, int y, String text) {
-        TextSettings settings = textState.settings();
-        FontSpec spec = textState.fontSpec();
+        TextSettingsDto settings = textState.settings();
+        FontSpecDto spec = textState.fontSpec();
         TextMask mask = rasterizer.render(text, spec);
         int justifyWidth;
         int justifyHeight;
@@ -49,7 +70,6 @@ public final class TextDrawer implements TextOperations {
             justifyWidth = mask.width();
             justifyHeight = mask.height();
         } else {
-            // Justify with the metric size (as textwidth/textheight), not with the pixels drawn.
             justifyWidth = rasterizer.textWidth(text, spec);
             justifyHeight = rasterizer.textHeight(text, spec);
         }
@@ -66,41 +86,48 @@ public final class TextDrawer implements TextOperations {
         context.changed();
     }
 
+    /** {@inheritDoc} */
     @Override
     public int textWidth(String text) {
         return rasterizer.textWidth(text, textState.fontSpec());
     }
 
+    /** {@inheritDoc} */
     @Override
     public int textHeight(String text) {
         return rasterizer.textHeight(text, textState.fontSpec());
     }
 
+    /** {@inheritDoc} */
     @Override
     public void setTextStyle(FontName font, TextDirection direction, int charSize) {
         textState.setSettings(textState.settings().withStyle(font, direction, charSize));
         textState.setUserScaleActive(false);
     }
 
+    /** {@inheritDoc} */
     @Override
     public void setUserFontStyle(int fontCode, TextDirection direction, int charSize) {
         textState.setSettings(textState.settings().withUserFont(fontCode, direction, charSize));
         textState.setUserScaleActive(false);
     }
 
+    /** {@inheritDoc} */
     @Override
     public void setTextJustify(HorizontalAlignment horizontal, VerticalAlignment vertical) {
         textState.setSettings(textState.settings().withJustification(horizontal, vertical));
     }
 
+    /** {@inheritDoc} */
     @Override
     public void setUserCharSize(int multX, int divX, int multY, int divY) {
-        textState.setCharScale(new CharScale(multX, divX, multY, divY));
+        textState.setCharScale(new CharScaleDto(multX, divX, multY, divY));
         textState.setUserScaleActive(true);
     }
 
+    /** {@inheritDoc} */
     @Override
-    public TextSettings textSettings() {
+    public TextSettingsDto textSettings() {
         return textState.settings();
     }
 }

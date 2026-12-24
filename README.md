@@ -1,16 +1,18 @@
-# mvn-graphics
+**English** | [Español](README.es.md)
 
-[Read in English](README.en.md)
+# mvn-graphics
 
 [![CI](https://github.com/programming0026/mvn-graphics/actions/workflows/ci.yml/badge.svg)](https://github.com/programming0026/mvn-graphics/actions/workflows/ci.yml)
 
-Reescritura en **Java 21** de la biblioteca gráfica **BGI** (`graphics.h`) de Borland
-Turbo C / WinBGI, usando **SDL 3** a través de [LWJGL](https://www.lwjgl.org/).
+## Introduction
 
-Permite portar casi línea por línea los programas gráficos clásicos de C a Java:
+A **Java 21** rewrite of the **BGI** graphics library (`graphics.h`) from Borland
+Turbo C / WinBGI, using **SDL 3** through [LWJGL](https://www.lwjgl.org/).
+
+It lets you port classic C graphics programs to Java almost line by line:
 
 ```c
-// C / C++ con Borland BGI
+// C / C++ with Borland BGI
 int gd = DETECT, gm = VGA;
 initgraph(&gd, &gm, "");
 setcolor(YELLOW);
@@ -23,7 +25,7 @@ closegraph();
 ```
 
 ```java
-// Java con SDL Graphics
+// Java with SDL Graphics
 import static com.juniverse.graphics.api.Bgi.*;
 
 int gd = DETECT, gm = VGA;
@@ -37,121 +39,172 @@ getch();
 closeGraph();
 ```
 
----
+| Folder | What it is |
+|--------|------------|
+| [`mvn-sdl-graphics`](mvn-sdl-graphics/README.md) | The `com.juniverse.graphics:sdl-graphics` **library**: the complete BGI API on top of SDL 3. It has no main program; it is used as a dependency. |
+| [`mvn-sdl-graphics-examples`](mvn-sdl-graphics-examples/README.md) | **Example programs**: a menu, a demonstration of the library and ported classic Turbo C programs. It builds an executable jar. |
 
-## Contenido del repositorio
+They are two independent Maven projects: the examples use the library installed in the
+local Maven repository.
 
-| Carpeta | Qué es |
-|---------|--------|
-| [`mvn-sdl-graphics`](mvn-sdl-graphics/README.md) | La **biblioteca** `com.juniverse.graphics:sdl-graphics`: la API BGI completa sobre SDL 3. No tiene programa principal; se usa como dependencia. |
-| [`mvn-sdl-graphics-examples`](mvn-sdl-graphics-examples/README.md) | **Programas de ejemplo**: un menú para elegirlos, una demostración de la biblioteca y programas clásicos de Turbo C portados (la demo oficial de Borland `BGIDEMO.C`, efecto de fuego, series de Fourier, graficadora de funciones y display de 7 segmentos). Genera un jar ejecutable. |
+### Features
 
-Son dos proyectos Maven independientes: los ejemplos usan la biblioteca instalada en el
-repositorio local de Maven.
+* **Complete BGI API:** shapes, fills with Borland's 12 patterns and user patterns,
+  `floodFill`, `getPixel`/`putPixel`, XOR mode, `getImage`/`putImage`, text with 11 fonts,
+  4 drawing pages with double buffering, 16-color palette and RGB colors, keyboard and mouse.
+* **`initGraph(gd, gm, "")`** with Borland's drivers and modes, and
+  `graphResult()`/`graphErrorMsg()`.
+* **Resizable and maximizable window:** the drawing area grows with the window or is scaled.
+* **8x8 bitmap font** with the 256 characters of DOS code page 437.
+* **Image reading and writing:** BMP, PNG, JPG and GIF.
+* **Windowless tests** with an in-memory platform (`FakePlatform`).
 
-## Requisitos
+## Requirements
 
-| Herramienta | Versión |
-|-------------|---------|
-| JDK | 21 o superior |
-| Maven | 3.9 o superior |
-| SDL 3 | No hay que instalarlo: LWJGL trae los binarios nativos para Windows, Linux y macOS |
+| Tool | Version |
+|------|---------|
+| JDK | 21 or later |
+| Maven | 3.9 or later |
+| SDL 3 | No need to install it: LWJGL ships the native binaries for Windows, Linux and macOS |
+| Docker | Only for the SonarQube and OWASP analysis |
 
-## Inicio rápido
+## Installation
 
 ```bash
-# 1. Compilar, probar e instalar la biblioteca
+git clone https://github.com/programming0026/mvn-graphics.git
+cd mvn-graphics
+
+# 1. Build, test and install the library
 cd mvn-sdl-graphics
 mvn clean install
 
-# 2. Compilar los ejemplos y abrir el menú
+# 2. Build the examples and open the menu
 cd ../mvn-sdl-graphics-examples
 mvn clean package
 java -jar target/mvn-sdl-graphics-examples-1.0-0-all.jar
 ```
 
-Desde el menú se elige un ejemplo con las teclas `1` a `6`; `ESC` sale.
+In the menu, pick an example with the keys `1` to `8`; `ESC` exits.
 
-> **macOS:** SDL debe ejecutarse en el hilo principal. Use
-> `java -XstartOnFirstThread -jar ...`.
+> **macOS:** SDL must run on the main thread. Use `java -XstartOnFirstThread -jar ...`.
 
-## Usar la biblioteca en un proyecto propio
-
-Después de instalarla con `mvn install`, agregue la dependencia:
+To use the library in your own project, install it and add the dependency:
 
 ```xml
 <dependency>
     <groupId>com.juniverse.graphics</groupId>
     <artifactId>sdl-graphics</artifactId>
-    <version>1.0-0</version>
+    <version>2.0.0</version>
 </dependency>
 ```
 
-Con esa dependencia llegan LWJGL, SDL 3 y los binarios nativos del sistema operativo
-actual. El README de la biblioteca contiene la tabla completa de equivalencias con
-`graphics.h`.
+### Quality checks
 
-## Características
+Run them inside each project folder.
 
-* **API BGI completa:**
-  - figuras, rellenos con los 12 patrones de Borland y patrones de usuario,
-  - `floodFill`, `getPixel`/`putPixel`, modo XOR,
-  - `getImage`/`putImage`,
-  - texto con 11 fuentes y justificación,
-  - 4 páginas de dibujo con doble búfer,
-  - paleta de 16 colores y colores RGB,
-  - teclado al estilo `getch`/`kbhit` y mouse.
-* **`initGraph(gd, gm, "")`** con los controladores y modos de Borland (`DETECT`, `VGA`,
-  `VGAHI`, `EGAHI`, `IBM8514HI`, ...) y `graphResult()`/`graphErrorMsg()`.
-* **Ventana redimensionable y maximizable:** el área de dibujo puede crecer con la ventana
-  o escalarse conservando la proporción.
-* **Fuente de mapa de bits 8x8:** como la de BGI, con los 256 caracteres de la página de
-  códigos 437 de DOS, incluidas letras acentuadas, líneas de cuadros, bloques y símbolos.
-  `CodePage437` convierte los códigos de caracteres de DOS al portar programas.
-* **Lectura y escritura de imágenes:** BMP, PNG, JPG y GIF.
-* **Pruebas sin ventanas:** una plataforma falsa en memoria (`FakePlatform`) permite probar
-  programas completos en integración continua.
+| Command | What it checks |
+|---------|----------------|
+| `mvn verify` | Tests, Checkstyle (`config/checkstyle.xml`) and a minimum of 80 % complexity coverage (JaCoCo) |
+| `mvn -P mutation verify` | Mutation testing with PIT, minimum score 80 %; report in `target/pit-reports/index.html` |
 
-## Arquitectura en breve
+## Swagger documentation
 
-* **El dibujo se hace en Java puro** sobre páginas de píxeles en memoria. SDL 3 solo crea
-  la ventana, muestra la página visible y entrega los eventos de teclado y mouse. Así
-  funcionan exactamente como en BGI `getPixel`, `floodFill`, el modo XOR y `getImage`.
-* **Diseño por capas con principios SOLID:**
-  - una fachada estática `Bgi` con la API de `graphics.h`,
-  - ventanas y ciclo de eventos,
-  - operaciones de dibujo y texto,
-  - algoritmos de rasterizado,
-  - y un puerto `Platform`, cuya única implementación real es la de SDL.
-* **Convenciones:**
-  - los records van en paquetes `dto` y las excepciones en paquetes `exception`,
-  - todas las clases y miembros declaran su modificador de acceso,
-  - los mensajes de log y de excepción están en inglés,
-  - los comentarios y la documentación, en español.
+Not applicable: this is a desktop library and its examples, with no REST API.
 
-El detalle de los paquetes, el modelo de hilos y las diferencias con WinBGI está en el
-[README de la biblioteca](mvn-sdl-graphics/README.md).
+## Architecture
 
-## Integración continua
+* **Drawing is done in pure Java** on in-memory pixel pages. SDL 3 only creates the window,
+  shows the visible page and delivers keyboard and mouse events. This way `getPixel`,
+  `floodFill`, XOR mode and `getImage` work exactly as in BGI.
+* **Layers:** the static `Bgi` facade, windows and the event cycle, drawing and text
+  operations, rasterization algorithms, and the `Platform` port with its SDL adapter.
+* **Conventions:** records live in `dto` packages, enums in `enums` and exceptions in
+  `exception`; logs, exception messages, comments and Javadoc are in English.
 
-El flujo [`.github/workflows/ci.yml`](.github/workflows/ci.yml) se ejecuta con cada push o
-pull request a `main`, y también se puede lanzar a mano desde la pestaña *Actions*.
+The packages, the threading model and the differences with WinBGI are described in the
+[library README](mvn-sdl-graphics/README.md).
 
-* Compila y prueba la biblioteca (`mvn clean install`) y luego los ejemplos
-  (`mvn clean verify`).
-* Se ejecuta en **Windows, Linux y macOS**: así se comprueba que cada sistema descargue sus
-  binarios nativos de SDL 3.
-* Las pruebas no abren ventanas, por eso funcionan en los servidores de GitHub.
-* Publica como artefactos, uno por sistema operativo, los jars de la biblioteca (clases,
-  fuentes, javadoc y pruebas) y el jar ejecutable de los ejemplos. Si alguna prueba falla,
-  también publica sus reportes.
+## Diagrams
 
-## Licencia
+### Components
 
-Este proyecto se distribuye bajo la [licencia MIT](LICENSE).
+```mermaid
+flowchart TD
+    Program[Your program or an example] --> Facade[api: Bgi facade]
+    Facade --> Windows[window: WindowManager, GraphicsWindow]
+    Windows --> Operations[drawing, text, image, input]
+    Operations --> Raster[raster: rasterizers and pixel pages]
+    Windows --> Port[platform: Platform and Display]
+    Sdl[platform.sdl: SdlPlatform, SdlDisplay] -. implements .-> Port
+    Sdl --> Native[SDL 3 through LWJGL]
+```
 
-## Créditos
+### Main classes
 
-Basado en la API de la *Borland Graphics Interface* y de **WinBGIm 6.0** (2004), de Grant
-Macklem, Gregory Schmelter, Alan Schmidt, Ivan Stashak y Michael Main (Universidad de
-Colorado en Boulder).
+```mermaid
+classDiagram
+    BgiContext <|-- BgiWindows
+    BgiWindows <|-- BgiDrawing
+    BgiDrawing <|-- BgiStyles
+    BgiStyles <|-- BgiText
+    BgiText <|-- Bgi
+    BgiContext --> WindowManager
+    FrameScheduler <|.. WindowManager
+    WindowManager *-- GraphicsWindow
+    SurfaceObserver <|.. GraphicsWindow
+    GraphicsWindow --> ShapeOperations
+    GraphicsWindow --> FillOperations
+    GraphicsWindow --> TextOperations
+    GraphicsWindow --> ImageOperations
+    ShapeOperations <|.. ShapeDrawer
+    FillOperations <|.. FillDrawer
+    TextOperations <|.. TextDrawer
+    ImageOperations <|.. ImageTransfer
+    GraphicsWindow --> Display
+    WindowManager --> Platform
+    Platform <|.. SdlPlatform
+    Display <|.. SdlDisplay
+```
+
+### Drawing a circle
+
+```mermaid
+sequenceDiagram
+    participant Program
+    participant Bgi
+    participant ShapeDrawer
+    participant StrokePainter
+    participant GraphicsWindow
+    participant WindowManager
+    participant Display
+    Program->>Bgi: circle(x, y, radius)
+    Bgi->>ShapeDrawer: circle(x, y, radius)
+    ShapeDrawer->>StrokePainter: strokeArc(0 to 360 degrees)
+    StrokePainter->>StrokePainter: plot the pixels on the active page
+    ShapeDrawer->>GraphicsWindow: surfaceChanged()
+    GraphicsWindow->>WindowManager: requestFrame()
+    WindowManager->>Display: present(page) at most once per frame
+```
+
+## Continuous integration
+
+The [`.github/workflows/ci.yml`](.github/workflows/ci.yml) workflow runs on every push or
+pull request to `main`, and can also be launched by hand from the *Actions* tab.
+
+* It builds and tests the library (`mvn clean install`) and then the examples
+  (`mvn clean verify`) on Windows, Linux and macOS.
+* The tests open no visible windows.
+* It publishes the library jars and the executable examples jar as artifacts; if a test
+  fails, it also publishes the reports.
+
+## License
+
+This project is distributed under the [MIT license](LICENSE).
+
+## Author
+
+**Java Universe**
+
+Based on the API of the *Borland Graphics Interface* and of **WinBGIm 6.0** (2004), by Grant
+Macklem, Gregory Schmelter, Alan Schmidt, Ivan Stashak and Michael Main (University of
+Colorado at Boulder).

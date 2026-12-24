@@ -1,27 +1,46 @@
 package com.juniverse.graphics.examples;
 
-import com.juniverse.graphics.color.BgiColor;
+import com.juniverse.graphics.enums.BgiColor;
+import com.juniverse.graphics.enums.FontName;
+import com.juniverse.graphics.enums.HorizontalAlignment;
+import com.juniverse.graphics.enums.ScalingMode;
+import com.juniverse.graphics.enums.TextDirection;
+import com.juniverse.graphics.enums.VerticalAlignment;
 import com.juniverse.graphics.examples.bgidemo.BgiDemo;
 import com.juniverse.graphics.examples.bgidemo.DemoGraphics;
 import com.juniverse.graphics.examples.columns.Columns;
-import com.juniverse.graphics.examples.dto.Example;
+import com.juniverse.graphics.examples.dto.ExampleDto;
 import com.juniverse.graphics.examples.firedemo.FireEffect;
 import com.juniverse.graphics.examples.functionsamples.FunctionSamples;
 import com.juniverse.graphics.examples.mathdemo.FourierSeries;
 import com.juniverse.graphics.examples.mathdemo.FunctionGrapher;
 import com.juniverse.graphics.examples.mathdemo.SevenSegmentDisplay;
-import com.juniverse.graphics.platform.ScalingMode;
-import com.juniverse.graphics.text.FontName;
-import com.juniverse.graphics.text.HorizontalAlignment;
-import com.juniverse.graphics.text.TextDirection;
-import com.juniverse.graphics.text.VerticalAlignment;
+import com.juniverse.graphics.examples.util.Constants;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import java.util.List;
 import java.util.Optional;
 
-import static com.juniverse.graphics.api.Bgi.*;
+import static com.juniverse.graphics.api.Bgi.DETECT;
+import static com.juniverse.graphics.api.Bgi.GR_OK;
+import static com.juniverse.graphics.api.Bgi.VGA;
+import static com.juniverse.graphics.api.Bgi.clearDevice;
+import static com.juniverse.graphics.api.Bgi.closeGraph;
+import static com.juniverse.graphics.api.Bgi.getMaxX;
+import static com.juniverse.graphics.api.Bgi.getMaxY;
+import static com.juniverse.graphics.api.Bgi.getch;
+import static com.juniverse.graphics.api.Bgi.graphErrorMsg;
+import static com.juniverse.graphics.api.Bgi.graphResult;
+import static com.juniverse.graphics.api.Bgi.initGraph;
+import static com.juniverse.graphics.api.Bgi.outTextXY;
+import static com.juniverse.graphics.api.Bgi.rectangle;
+import static com.juniverse.graphics.api.Bgi.setBkColor;
+import static com.juniverse.graphics.api.Bgi.setColor;
+import static com.juniverse.graphics.api.Bgi.setTextJustify;
+import static com.juniverse.graphics.api.Bgi.setTextStyle;
+import static com.juniverse.graphics.api.Bgi.setWindowScaling;
+import static com.juniverse.graphics.api.Bgi.setWindowTitle;
 
 /**
  * Main menu of the examples.
@@ -34,42 +53,54 @@ import static com.juniverse.graphics.api.Bgi.*;
  */
 public final class Main {
 
+    /** Logger of this class. */
     private static final Logger LOG = LoggerFactory.getLogger(Main.class);
 
+    /** Key code of Escape. */
     private static final int ESC = 27;
+    /** Empty argument list to start the examples. */
     private static final String[] NO_ARGUMENTS = {};
 
     /** Available examples, in the order they appear in the menu. */
-    public static final List<Example> EXAMPLES = List.of(
-            new Example("DemoGraphics", "Shapes, patterns, plasma, animation and mouse",
+    public static final List<ExampleDto> EXAMPLES = List.of(
+            new ExampleDto("DemoGraphics", "Shapes, patterns, plasma, animation and mouse",
                     () -> DemoGraphics.main(NO_ARGUMENTS)),
-            new Example("FireEffect", "Fire effect in VGA mode",
+            new ExampleDto("FireEffect", "Fire effect in VGA mode",
                     () -> FireEffect.main(NO_ARGUMENTS)),
-            new Example("FourierSeries", "Square wave from a Fourier series",
+            new ExampleDto("FourierSeries", "Square wave from a Fourier series",
                     () -> FourierSeries.main(NO_ARGUMENTS)),
-            new Example("FunctionGrapher", "Tabulates and plots a function",
+            new ExampleDto("FunctionGrapher", "Tabulates and plots a function",
                     () -> FunctionGrapher.main(NO_ARGUMENTS)),
-            new Example("SevenSegmentDisplay", "Seven-segment display",
+            new ExampleDto("SevenSegmentDisplay", "Seven-segment display",
                     () -> SevenSegmentDisplay.main(NO_ARGUMENTS)),
-            new Example("BgiDemo", "Official Borland BGI demonstration",
+            new ExampleDto("BgiDemo", "Official Borland BGI demonstration",
                     () -> BgiDemo.main(NO_ARGUMENTS)),
-            new Example("Columns", "Falling jewels puzzle",
+            new ExampleDto(Constants.COLUMNS_TITLE, "Falling jewels puzzle",
                     () -> Columns.main(NO_ARGUMENTS)),
-            new Example("FunctionSamples", "SDL_bgi test programs: one per BGI function",
+            new ExampleDto("FunctionSamples", "SDL_bgi test programs: one per BGI function",
                     () -> FunctionSamples.main(NO_ARGUMENTS)));
 
+    /** First item y. */
     private static final int FIRST_ITEM_Y = 112;
+    /** Item height. */
     private static final int ITEM_HEIGHT = 44;
+    /** Key x. */
     private static final int KEY_X = 60;
+    /** Text x. */
     private static final int TEXT_X = 130;
 
+    /** Utility class: it is not instantiated. */
     private Main() {
     }
 
+    /**
+     * Entry point of the program.
+     *
+     * @param args the args
+     */
     public static void main(String[] args) {
         LOG.info("SDL Graphics examples menu started");
-        Optional<Example> choice;
-        while ((choice = chooseExample()).isPresent()) {
+        for (Optional<ExampleDto> choice = chooseExample(); choice.isPresent(); choice = chooseExample()) {
             run(choice.get());
         }
         LOG.info("SDL Graphics examples menu closed");
@@ -80,12 +111,12 @@ public final class Main {
      *
      * @return the chosen example, or empty if ESC was pressed
      */
-    public static Optional<Example> chooseExample() {
+    public static Optional<ExampleDto> chooseExample() {
         initGraph(DETECT, VGA, "");
         int errorCode = graphResult();
         if (errorCode != GR_OK) {
             LOG.atError()
-                    .setMessage("Could not open the menu: {}")
+                    .setMessage(Constants.MENU_OPEN_FAILED_LOG)
                     .addArgument(() -> graphErrorMsg(errorCode))
                     .log();
             return Optional.empty();
@@ -100,8 +131,12 @@ public final class Main {
         }
     }
 
-    /** Reads keys until a valid example number or ESC is obtained. */
-    private static Optional<Example> readChoice() {
+    /**
+     * Reads keys until a valid example number or ESC is obtained.
+     *
+     * @return the chosen option, or empty with ESC
+     */
+    private static Optional<ExampleDto> readChoice() {
         while (true) {
             int key = getch();
             if (key == ESC) {
@@ -115,15 +150,17 @@ public final class Main {
             if (index >= 0 && index < EXAMPLES.size()) {
                 return Optional.of(EXAMPLES.get(index));
             }
-            LOG.debug("Ignored key in menu: {}", key);
+            LOG.debug(Constants.MENU_KEY_IGNORED_LOG, key);
         }
     }
 
     /**
      * Runs an example. If it fails, the error is logged and execution returns to the menu
      * instead of terminating the application.
+     *
+     * @param example example to run
      */
-    private static void run(Example example) {
+    private static void run(ExampleDto example) {
         String title = example.title();
         LOG.info("Running example {}", title);
         try {
@@ -146,14 +183,14 @@ public final class Main {
         setTextJustify(HorizontalAlignment.CENTER, VerticalAlignment.TOP);
         setTextStyle(FontName.DEFAULT, TextDirection.HORIZONTAL, 3);
         setColor(BgiColor.YELLOW);
-        outTextXY(getMaxX() / 2, 30, "SDL Graphics");
+        outTextXY(getMaxX() / 2, 30, Constants.APP_TITLE);
         setTextStyle(FontName.DEFAULT, TextDirection.HORIZONTAL, 1);
         setColor(BgiColor.LIGHT_CYAN);
         outTextXY(getMaxX() / 2, 64, "BGI (graphics.h) examples for Java 21 with SDL 3");
 
         setTextJustify(HorizontalAlignment.LEFT, VerticalAlignment.TOP);
         for (int i = 0; i < EXAMPLES.size(); i++) {
-            Example example = EXAMPLES.get(i);
+            ExampleDto example = EXAMPLES.get(i);
             int y = FIRST_ITEM_Y + i * ITEM_HEIGHT;
             setTextStyle(FontName.DEFAULT, TextDirection.HORIZONTAL, 2);
             setColor(BgiColor.YELLOW);
@@ -168,6 +205,6 @@ public final class Main {
         setTextJustify(HorizontalAlignment.CENTER, VerticalAlignment.BOTTOM);
         setColor(BgiColor.YELLOW);
         outTextXY(getMaxX() / 2, getMaxY() - 20,
-                "Press 1-" + EXAMPLES.size() + " to run an example    ESC: exit");
+                Constants.PRESS_NUMBER_PREFIX + EXAMPLES.size() + " to run an example    ESC: exit");
     }
 }

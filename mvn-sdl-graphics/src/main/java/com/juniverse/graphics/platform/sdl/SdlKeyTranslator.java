@@ -1,7 +1,9 @@
 package com.juniverse.graphics.platform.sdl;
 
-import com.juniverse.graphics.input.ExtendedKey;
+import com.juniverse.graphics.dto.ExtendedKeyPressedDto;
 import com.juniverse.graphics.dto.InputEvent;
+import com.juniverse.graphics.dto.KeyTypedDto;
+import com.juniverse.graphics.enums.ExtendedKey;
 
 import java.util.Map;
 import java.util.Optional;
@@ -32,9 +34,12 @@ import static org.lwjgl.sdl.SDLKeycode.SDL_KMOD_CTRL;
  */
 public final class SdlKeyTranslator {
 
+    /** Function keys. */
     private static final int FUNCTION_KEYS = 9;
+    /** Control offset. */
     private static final int CONTROL_OFFSET = 'a' - 1;
 
+    /** Control keys. */
     private static final Map<Integer, Integer> CONTROL_KEYS = Map.of(
             SDLK_RETURN, 13,
             SDLK_KP_ENTER, 13,
@@ -42,6 +47,7 @@ public final class SdlKeyTranslator {
             SDLK_BACKSPACE, 8,
             SDLK_TAB, 9);
 
+    /** Extended keys. */
     private static final Map<Integer, ExtendedKey> EXTENDED_KEYS = Map.ofEntries(
             Map.entry(SDLK_HOME, ExtendedKey.HOME),
             Map.entry(SDLK_UP, ExtendedKey.UP),
@@ -54,31 +60,34 @@ public final class SdlKeyTranslator {
             Map.entry(SDLK_INSERT, ExtendedKey.INSERT),
             Map.entry(SDLK_DELETE, ExtendedKey.DELETE));
 
+    /** Utility class: it is not instantiated. */
     private SdlKeyTranslator() {
     }
 
     /**
-     * Translates a key press.
+     * Translates a key press. As in conio, Ctrl+A gives 1 and so on up to Ctrl+Z, 26.
      *
      * @return the equivalent event, or empty if the key will arrive as text
+     * @param displayId native identifier of the window
+     * @param keycode SDL key code
+     * @param modifiers state of the modifier keys
      */
     public static Optional<InputEvent> translate(int displayId, int keycode, int modifiers) {
         Integer control = CONTROL_KEYS.get(keycode);
         if (control != null) {
-            return Optional.of(new InputEvent.KeyTyped(displayId, control));
+            return Optional.of(new KeyTypedDto(displayId, control));
         }
         ExtendedKey extended = EXTENDED_KEYS.get(keycode);
         if (extended != null) {
-            return Optional.of(new InputEvent.ExtendedKeyPressed(displayId, extended));
+            return Optional.of(new ExtendedKeyPressedDto(displayId, extended));
         }
         int functionIndex = keycode - SDLK_F1;
         if (functionIndex >= 0 && functionIndex < FUNCTION_KEYS) {
             ExtendedKey function = ExtendedKey.valueOf("F" + (functionIndex + 1));
-            return Optional.of(new InputEvent.ExtendedKeyPressed(displayId, function));
+            return Optional.of(new ExtendedKeyPressedDto(displayId, function));
         }
         if ((modifiers & SDL_KMOD_CTRL) != 0 && keycode >= 'a' && keycode <= 'z') {
-            // Ctrl+A = 1 ... Ctrl+Z = 26, as in conio.
-            return Optional.of(new InputEvent.KeyTyped(displayId, keycode - CONTROL_OFFSET));
+            return Optional.of(new KeyTypedDto(displayId, keycode - CONTROL_OFFSET));
         }
         return Optional.empty();
     }

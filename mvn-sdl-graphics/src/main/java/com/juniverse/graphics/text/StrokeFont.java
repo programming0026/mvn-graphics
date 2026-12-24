@@ -11,8 +11,11 @@ public final class StrokeFont {
     /** Character code of the first glyph (the space). */
     public static final int FIRST_CODE = 32;
 
+    /** Height. */
     private final int height;
+    /** Segments. */
     private final int[][] segments;
+    /** Advances. */
     private final int[] advances;
 
     /**
@@ -29,28 +32,51 @@ public final class StrokeFont {
         this.advances = advances.clone();
     }
 
-    /** Nominal height in font units. */
+    /**
+     * Nominal height in font units.
+     *
+     * @return the height
+     */
     public int height() {
         return height;
     }
 
-    /** Number of glyphs, starting at {@link #FIRST_CODE}. */
+    /**
+     * Number of glyphs, starting at {@link #FIRST_CODE}.
+     *
+     * @return the number
+     */
     public int glyphCount() {
         return segments.length;
     }
 
-    /** Whether the font has a glyph for the character code. */
+    /**
+     * Whether the font has a glyph for the character code.
+     *
+     * @param code numeric code
+     * @return {@code true} if there is
+     */
     public boolean hasGlyph(int code) {
         int index = code - FIRST_CODE;
         return index >= 0 && index < segments.length;
     }
 
-    /** Flat segments {@code x1,y1,x2,y2,...} of a glyph (not a copy: do not modify). */
+    /**
+     * Flat segments {@code x1,y1,x2,y2,...} of a glyph (not a copy: do not modify).
+     *
+     * @param code numeric code
+     * @return the segments
+     */
     public int[] segments(int code) {
         return segments[code - FIRST_CODE];
     }
 
-    /** Horizontal advance of a glyph in font units. */
+    /**
+     * Horizontal advance of a glyph in font units.
+     *
+     * @param code numeric code
+     * @return the advance in font units
+     */
     public int advance(int code) {
         return advances[code - FIRST_CODE];
     }

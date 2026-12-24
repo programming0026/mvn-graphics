@@ -1,7 +1,7 @@
 package com.juniverse.graphics.text;
 
-import com.juniverse.graphics.dto.FontSpec;
-import com.juniverse.graphics.dto.GlyphCacheKey;
+import com.juniverse.graphics.dto.FontSpecDto;
+import com.juniverse.graphics.dto.GlyphCacheKeyDto;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -18,29 +18,39 @@ import java.util.Objects;
  */
 public final class StrokeGlyphRasterizer implements GlyphRasterizer {
 
+    /** Cache size. */
     private static final int CACHE_SIZE = 256;
     /** Character drawn instead of those the font does not have. */
     private static final int MISSING_GLYPH = '?';
 
+    /** Fonts. */
     private final StrokeFontSource fonts;
-    private final Map<GlyphCacheKey, TextMask> cache = new LinkedHashMap<>(CACHE_SIZE, 0.75f, true) {
+    /** Cache. */
+    private final Map<GlyphCacheKeyDto, TextMask> cache = new LinkedHashMap<>(CACHE_SIZE, 0.75f, true) {
         @Override
-        protected boolean removeEldestEntry(Map.Entry<GlyphCacheKey, TextMask> eldest) {
+        protected boolean removeEldestEntry(Map.Entry<GlyphCacheKeyDto, TextMask> eldest) {
             return size() > CACHE_SIZE;
         }
     };
 
+    /**
+     * Creates a new {@code StrokeGlyphRasterizer}.
+     *
+     * @param fonts the fonts
+     */
     public StrokeGlyphRasterizer(StrokeFontSource fonts) {
         this.fonts = Objects.requireNonNull(fonts);
     }
 
+    /** {@inheritDoc} */
     @Override
-    public TextMask render(String text, FontSpec spec) {
-        return cache.computeIfAbsent(new GlyphCacheKey(text, spec), key -> rasterize(key.text(), key.spec()));
+    public TextMask render(String text, FontSpecDto spec) {
+        return cache.computeIfAbsent(new GlyphCacheKeyDto(text, spec), key -> rasterize(key.text(), key.spec()));
     }
 
+    /** {@inheritDoc} */
     @Override
-    public int textWidth(String text, FontSpec spec) {
+    public int textWidth(String text, FontSpecDto spec) {
         StrokeFont font = fonts.load(spec);
         float magX = magnificationX(font, spec);
         float width = 0f;
@@ -51,13 +61,21 @@ public final class StrokeGlyphRasterizer implements GlyphRasterizer {
         return (int) width;
     }
 
+    /** {@inheritDoc} */
     @Override
-    public int textHeight(String text, FontSpec spec) {
+    public int textHeight(String text, FontSpecDto spec) {
         StrokeFont font = fonts.load(spec);
         return (int) (magnificationY(font, spec) * font.height());
     }
 
-    private TextMask rasterize(String text, FontSpec spec) {
+    /**
+     * Creates the mask of a text.
+     *
+     * @param text text to draw
+     * @param spec specification of the font
+     * @return the mask
+     */
+    private TextMask rasterize(String text, FontSpecDto spec) {
         StrokeFont font = fonts.load(spec);
         float magX = magnificationX(font, spec);
         float magY = magnificationY(font, spec);
@@ -98,21 +116,38 @@ public final class StrokeGlyphRasterizer implements GlyphRasterizer {
         return new TextMask(width, height, bits);
     }
 
-    private static float magnificationY(StrokeFont font, FontSpec spec) {
-        // a user font carries the magnification itself; the others, their height in pixels
+    /**
+     * A user font carries the magnification itself; the others, their height in pixels.
+     *
+     * @param font font to use
+     * @param spec specification of the font
+     * @return the factor
+     */
+    private static float magnificationY(StrokeFont font, FontSpecDto spec) {
         return spec.font().isUser() ? spec.pixelSize() : spec.pixelSize() / font.height();
     }
 
-    private static float magnificationX(StrokeFont font, FontSpec spec) {
+    /**
+     * Horizontal magnification of a font.
+     *
+     * @param font font to use
+     * @param spec specification of the font
+     * @return the factor
+     */
+    private static float magnificationX(StrokeFont font, FontSpecDto spec) {
         return (float) (magnificationY(font, spec) * spec.stretchX());
     }
 
     /**
      * Code of the glyph that represents the character: unknown characters become '?', then the
      * space; {@code -1} if the font has neither (a small user font), and the character is skipped.
+     * The font tables are indexed by DOS code (a C char), not by Unicode.
+     *
+     * @param font font to use
+     * @param character character to process
+     * @return the code, or -1
      */
     private static int codeOf(StrokeFont font, char character) {
-        // the tables are indexed by DOS code (a C char), not by Unicode
         int dosCode = CodePage437.toCode(character);
         if (dosCode >= 0 && font.hasGlyph(dosCode)) {
             return dosCode;
@@ -123,7 +158,17 @@ public final class StrokeGlyphRasterizer implements GlyphRasterizer {
         return font.hasGlyph(' ') ? ' ' : -1;
     }
 
-    /** Bresenham line; pixels outside the mask (negative coordinates) are discarded. */
+    /**
+     * Bresenham line; pixels outside the mask (negative coordinates) are discarded.
+     *
+     * @param bits pixels of the mask
+     * @param width width in pixels
+     * @param height height in pixels
+     * @param x1 x coordinate of the first point
+     * @param y1 y coordinate of the first point
+     * @param x2 x coordinate of the second point
+     * @param y2 y coordinate of the second point
+     */
     private static void drawLine(boolean[] bits, int width, int height, int x1, int y1, int x2, int y2) {
         int dx = Math.abs(x2 - x1);
         int dy = -Math.abs(y2 - y1);

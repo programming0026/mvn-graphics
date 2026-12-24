@@ -1,6 +1,9 @@
 package com.juniverse.graphics.text;
 
-import com.juniverse.graphics.dto.FontSpec;
+import com.juniverse.graphics.dto.FontSpecDto;
+import com.juniverse.graphics.enums.FontName;
+import com.juniverse.graphics.util.Constants;
+
 import java.util.EnumMap;
 import java.util.Map;
 import java.util.Objects;
@@ -15,8 +18,11 @@ import java.util.Objects;
  */
 public final class FontRoutingRasterizer implements GlyphRasterizer, UserFontRegistry {
 
+    /** Routes. */
     private final Map<FontName, GlyphRasterizer> routes;
+    /** Fallback. */
     private final GlyphRasterizer fallback;
+    /** User fonts. */
     private final UserFontRegistry userFonts;
 
     /**
@@ -42,6 +48,8 @@ public final class FontRoutingRasterizer implements GlyphRasterizer, UserFontReg
     /**
      * Standard configuration: default font as a bitmap, Borland's stroke fonts from the
      * bundled SDL_bgi tables (and the user fonts, as strokes), and AWT for any other font.
+     *
+     * @return the rasterizer
      */
     public static FontRoutingRasterizer standard() {
         Map<FontName, GlyphRasterizer> routes = new EnumMap<>(FontName.class);
@@ -56,39 +64,55 @@ public final class FontRoutingRasterizer implements GlyphRasterizer, UserFontReg
         return new FontRoutingRasterizer(routes, new AwtGlyphRasterizer(), library);
     }
 
+    /** {@inheritDoc} */
     @Override
-    public TextMask render(String text, FontSpec spec) {
+    public TextMask render(String text, FontSpecDto spec) {
         return route(spec).render(text, spec);
     }
 
+    /** {@inheritDoc} */
     @Override
-    public int textWidth(String text, FontSpec spec) {
+    public int textWidth(String text, FontSpecDto spec) {
         return route(spec).textWidth(text, spec);
     }
 
+    /** {@inheritDoc} */
     @Override
-    public int textHeight(String text, FontSpec spec) {
+    public int textHeight(String text, FontSpecDto spec) {
         return route(spec).textHeight(text, spec);
     }
 
+    /** {@inheritDoc} */
     @Override
     public int installUserFont(StrokeFont font) {
         return requireUserFonts().installUserFont(font);
     }
 
+    /** {@inheritDoc} */
     @Override
     public boolean hasUserFont(int code) {
         return userFonts != null && userFonts.hasUserFont(code);
     }
 
+    /**
+     * Returns the user font registry or fails.
+     *
+     * @return the registry
+     */
     private UserFontRegistry requireUserFonts() {
         if (userFonts == null) {
-            throw new UnsupportedOperationException("This text engine does not support user fonts");
+            throw new UnsupportedOperationException(Constants.NO_USER_FONTS_MESSAGE);
         }
         return userFonts;
     }
 
-    private GlyphRasterizer route(FontSpec spec) {
+    /**
+     * Rasterizer in charge of a specification.
+     *
+     * @param spec specification of the font
+     * @return the rasterizer
+     */
+    private GlyphRasterizer route(FontSpecDto spec) {
         return routes.getOrDefault(spec.font(), fallback);
     }
 }

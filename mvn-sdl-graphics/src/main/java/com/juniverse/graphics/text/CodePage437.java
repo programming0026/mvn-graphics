@@ -38,17 +38,25 @@ public final class CodePage437 {
             + "αßΓπΣσµτΦΘΩδ∞φε∩"
             + "≡±≥≤⌠⌡÷≈°∙·√ⁿ²■" + NO_BREAK_SPACE;
 
+    /** Control limit. */
     private static final int CONTROL_LIMIT = 0x20;
+    /** Delete. */
     private static final int DELETE = 0x7F;
+    /** High start. */
     private static final int HIGH_START = 0x80;
+    /** Byte mask. */
     private static final int BYTE_MASK = 0xFF;
 
+    /** Utility class: it is not instantiated. */
     private CodePage437() {
     }
 
     /**
      * Unicode character that DOS showed for the given code. Only the
      * lower 8 bits are used, same as with a C {@code char}.
+     *
+     * @param code numeric code
+     * @return the character
      */
     public static char toUnicode(int code) {
         int value = code & BYTE_MASK;
@@ -67,6 +75,9 @@ public final class CodePage437 {
     /**
      * Inverse of {@link #toUnicode(int)}: the DOS code of a character, or {@code -1} when code page 437
      * has no such character. Plain ASCII keeps its code.
+     *
+     * @param character character to process
+     * @return the code, or -1
      */
     public static int toCode(char character) {
         if (character > CONTROL_LIMIT - 1 && character < DELETE) {
@@ -80,7 +91,12 @@ public final class CodePage437 {
         return -1;
     }
 
-    /** Converts a sequence of DOS bytes (for example, a C string) to Unicode text. */
+    /**
+     * Converts a sequence of DOS bytes (for example, a C string) to Unicode text.
+     *
+     * @param bytes bytes in the DOS code page
+     * @return the decoded value
+     */
     public static String decode(byte[] bytes) {
         StringBuilder text = new StringBuilder(bytes.length);
         for (byte value : bytes) {

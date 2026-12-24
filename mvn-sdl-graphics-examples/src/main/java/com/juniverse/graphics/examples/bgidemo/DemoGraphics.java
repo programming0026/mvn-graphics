@@ -1,15 +1,16 @@
 package com.juniverse.graphics.examples.bgidemo;
 
-import com.juniverse.graphics.color.BgiColor;
-import com.juniverse.graphics.dto.Point;
-import com.juniverse.graphics.input.MouseEventKind;
-import com.juniverse.graphics.style.FillPattern;
-import com.juniverse.graphics.style.LineStyle;
-import com.juniverse.graphics.style.RasterOperation;
-import com.juniverse.graphics.text.FontName;
-import com.juniverse.graphics.text.HorizontalAlignment;
-import com.juniverse.graphics.text.TextDirection;
-import com.juniverse.graphics.text.VerticalAlignment;
+import com.juniverse.graphics.dto.PointDto;
+import com.juniverse.graphics.enums.BgiColor;
+import com.juniverse.graphics.enums.FillPattern;
+import com.juniverse.graphics.enums.FontName;
+import com.juniverse.graphics.enums.HorizontalAlignment;
+import com.juniverse.graphics.enums.LineStyle;
+import com.juniverse.graphics.enums.MouseEventKind;
+import com.juniverse.graphics.enums.RasterOperation;
+import com.juniverse.graphics.enums.TextDirection;
+import com.juniverse.graphics.enums.VerticalAlignment;
+import com.juniverse.graphics.examples.util.Constants;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -76,18 +77,27 @@ import static java.lang.Math.sin;
  */
 public class DemoGraphics {
 
+    /** Logger of this class. */
     private static final Logger LOG = LoggerFactory.getLogger(DemoGraphics.class);
 
+    /** Key code of Escape. */
     private static final int ESC = 27;
+    /** Design width. */
     private static final int DESIGN_WIDTH = 640;
+    /** Design height. */
     private static final int DESIGN_HEIGHT = 480;
 
+    /**
+     * Entry point of the program.
+     *
+     * @param args the args
+     */
     public static void main(String[] args) {
 		initGraph(DETECT, VGA, "");
         int errorCode = graphResult();
         if (errorCode != GR_OK) {
             LOG.atError()
-                    .setMessage("Graphics error: {}")
+                    .setMessage(Constants.GRAPHICS_ERROR_LOG)
                     .addArgument(() -> graphErrorMsg(errorCode))
                     .log();
             return;
@@ -95,7 +105,7 @@ public class DemoGraphics {
 
         try {
             setWindowTitle("SDL Graphics - Graphics demo");
-            showUntilKey(DemoGraphics::drawShowcase, "Press a key to continue...");
+            showUntilKey(DemoGraphics::drawShowcase, Constants.PRESS_KEY_TO_CONTINUE);
             showUntilKey(DemoGraphics::drawPatterns, "Press a key to see the plasma...");
 
             plasma();
@@ -107,46 +117,40 @@ public class DemoGraphics {
         }
     }
 
-    private static void plasma()
-    {
-        int i, x, y, r, g, b;
-        int cols[][] = new int[3][256];
-        double c;
-
-
-        for (i = 0; i < 256; i++) {
-            cols[0][i] = (int) abs( (128. - 127. * sin ((double) i * PI / 32.0)));
-            cols[1][i] = (int) abs( (128. - 127. * sin ((double) i * PI / 64.)));
-            cols[2][i] = (int) abs( (128. - 127. * sin ((double) i * PI / 128.)));
+    /** Draws the plasma effect. */
+    private static void plasma() {
+        int[][] cols = new int[3][256];
+        for (int i = 0; i < 256; i++) {
+            cols[0][i] = (int) abs(128. - 127. * sin((double) i * PI / 32.0));
+            cols[1][i] = (int) abs(128. - 127. * sin((double) i * PI / 64.));
+            cols[2][i] = (int) abs(128. - 127. * sin((double) i * PI / 128.));
         }
 
-        for (y = 0; y <= getMaxY(); y++) {
-            for (x = 0; x <= getMaxX(); x++) {
-                c = (sin(x/35.)*128. + sin(y/28.)*32. + sin((x+y)/16.)*64.);
-                if (c > 255)
+        for (int y = 0; y <= getMaxY(); y++) {
+            for (int x = 0; x <= getMaxX(); x++) {
+                double c = sin(x / 35.) * 128. + sin(y / 28.) * 32. + sin((x + y) / 16.) * 64.;
+                if (c > 255) {
                     c = c - 256;
-                if (c < 0)
+                }
+                if (c < 0) {
                     c = 256 + c;
-                r = cols[0][(int)c];
-                if (r > 255)
-                    r = r - 256;
-                if (r < 0)
-                    r = (int) (256 + c);
-                g = cols[1][(int)c];
-                if (g > 255)
-                    g = g - 256;
-                if (g < 0)
-                    g = (int) (256 + c);
-                b = cols[2][(int)c];
-                if (b > 255)
-                    b = b - 256;
-                if (b < 0)
-                    b = (int) (256 + c);
-
-                putPixel(x, y, rgb(r, g, b));
+                }
+                putPixel(x, y, rgb(wrap(cols[0][(int) c], c), wrap(cols[1][(int) c], c), wrap(cols[2][(int) c], c)));
             }
         }
-        getch ();
+        getch();
+    }
+
+    /**
+     * Brings a color component of the plasma back into range.
+     *
+     * @param component value read from the color table
+     * @param level     plasma level of the pixel
+     * @return the adjusted component
+     */
+    private static int wrap(int component, double level) {
+        int wrapped = component > 255 ? component - 256 : component;
+        return wrapped < 0 ? (int) (256 + level) : wrapped;
     }
 
     /** Basic shapes, line styles and text. */
@@ -199,7 +203,7 @@ public class DemoGraphics {
         setTextStyle(FontName.DEFAULT, TextDirection.VERTICAL, 1);
         setTextJustify(HorizontalAlignment.LEFT, VerticalAlignment.BOTTOM);
         setColor(BgiColor.LIGHT_MAGENTA);
-        outTextXY(sx(616), sy(336), "Vertical");
+        outTextXY(sx(616), sy(336), Constants.VERTICAL_LABEL);
 
         setColor(BgiColor.WHITE);
         setFillStyle(FillPattern.SOLID, BgiColor.MAGENTA);
@@ -271,7 +275,7 @@ public class DemoGraphics {
         setColor(BgiColor.YELLOW);
         outTextXY(10, 10, "Left: draw | Right: XOR rectangle | ESC: exit");
         outTextXY(10, 24, "You can maximize or resize the window");
-        Point previous = null;
+        PointDto previous = null;
         while (true) {
             if (kbhit() && getch() == ESC) {
                 return;
@@ -284,13 +288,13 @@ public class DemoGraphics {
                 previous = null;
             }
             if (previous != null) {
-                Point current = new Point(mouseX(), mouseY());
+                PointDto current = new PointDto(mouseX(), mouseY());
                 setColor(BgiColor.LIGHT_GREEN);
                 line(previous.x(), previous.y(), current.x(), current.y());
                 previous = current;
             }
             if (isMouseClick(MouseEventKind.RIGHT_BUTTON_DOWN)) {
-                Point click = getMouseClick(MouseEventKind.RIGHT_BUTTON_DOWN);
+                PointDto click = getMouseClick(MouseEventKind.RIGHT_BUTTON_DOWN);
                 setWriteMode(RasterOperation.XOR);
                 setColor(BgiColor.WHITE);
                 rectangle(click.x() - 40, click.y() - 30, click.x() + 40, click.y() + 30);
@@ -304,6 +308,9 @@ public class DemoGraphics {
      * Draws a screen and waits for a key. If the user maximizes or resizes
      * the window, the drawing area grows and the screen is
      * redrawn with the new resolution.
+     *
+     * @param screen drawing of the screen
+     * @param message message to show
      */
     private static void showUntilKey(Runnable screen, String message) {
         clearResizeEvent();
@@ -318,6 +325,12 @@ public class DemoGraphics {
         getch();
     }
 
+    /**
+     * Draws the whole screen.
+     *
+     * @param screen drawing of the screen
+     * @param message message to show
+     */
     private static void drawScreen(Runnable screen, String message) {
         screen.run();
         setTextStyle(FontName.DEFAULT, TextDirection.HORIZONTAL, 1);
@@ -326,12 +339,22 @@ public class DemoGraphics {
         outTextXY(getMaxX() / 2, getMaxY() - 5, message);
     }
 
-    /** Scales a horizontal coordinate of the 640 design to the current resolution. */
+    /**
+     * Scales a horizontal coordinate of the 640 design to the current resolution.
+     *
+     * @param x x coordinate, in pixels
+     * @return the scaled coordinate
+     */
     private static int sx(int x) {
         return x * (getMaxX() + 1) / DESIGN_WIDTH;
     }
 
-    /** Scales a vertical coordinate of the 480 design to the current resolution. */
+    /**
+     * Scales a vertical coordinate of the 480 design to the current resolution.
+     *
+     * @param y y coordinate, in pixels
+     * @return the scaled coordinate
+     */
     private static int sy(int y) {
         return y * (getMaxY() + 1) / DESIGN_HEIGHT;
     }

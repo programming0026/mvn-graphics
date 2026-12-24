@@ -1,10 +1,11 @@
 package com.juniverse.graphics.examples.mathdemo;
 
-import com.juniverse.graphics.color.BgiColor;
+import com.juniverse.graphics.enums.BgiColor;
+import com.juniverse.graphics.enums.FillPattern;
+import com.juniverse.graphics.enums.RasterOperation;
+import com.juniverse.graphics.enums.ScalingMode;
+import com.juniverse.graphics.examples.util.Constants;
 import com.juniverse.graphics.image.BgiImage;
-import com.juniverse.graphics.platform.ScalingMode;
-import com.juniverse.graphics.style.FillPattern;
-import com.juniverse.graphics.style.RasterOperation;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -13,7 +14,38 @@ import java.util.Deque;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
-import static com.juniverse.graphics.api.Bgi.*;
+import static com.juniverse.graphics.api.Bgi.DETECT;
+import static com.juniverse.graphics.api.Bgi.GR_OK;
+import static com.juniverse.graphics.api.Bgi.clearDevice;
+import static com.juniverse.graphics.api.Bgi.closeGraph;
+import static com.juniverse.graphics.api.Bgi.floodFill;
+import static com.juniverse.graphics.api.Bgi.getImage;
+import static com.juniverse.graphics.api.Bgi.getMaxColor;
+import static com.juniverse.graphics.api.Bgi.getMaxX;
+import static com.juniverse.graphics.api.Bgi.getMaxY;
+import static com.juniverse.graphics.api.Bgi.getViewSettings;
+import static com.juniverse.graphics.api.Bgi.getX;
+import static com.juniverse.graphics.api.Bgi.getY;
+import static com.juniverse.graphics.api.Bgi.getch;
+import static com.juniverse.graphics.api.Bgi.graphErrorMsg;
+import static com.juniverse.graphics.api.Bgi.graphResult;
+import static com.juniverse.graphics.api.Bgi.initGraph;
+import static com.juniverse.graphics.api.Bgi.line;
+import static com.juniverse.graphics.api.Bgi.lineTo;
+import static com.juniverse.graphics.api.Bgi.moveRel;
+import static com.juniverse.graphics.api.Bgi.moveTo;
+import static com.juniverse.graphics.api.Bgi.outText;
+import static com.juniverse.graphics.api.Bgi.outTextXY;
+import static com.juniverse.graphics.api.Bgi.putImage;
+import static com.juniverse.graphics.api.Bgi.rectangle;
+import static com.juniverse.graphics.api.Bgi.setColor;
+import static com.juniverse.graphics.api.Bgi.setFillPattern;
+import static com.juniverse.graphics.api.Bgi.setFillStyle;
+import static com.juniverse.graphics.api.Bgi.setWindowScaling;
+import static com.juniverse.graphics.api.Bgi.setWindowTitle;
+import static com.juniverse.graphics.api.Bgi.setWriteMode;
+import static com.juniverse.graphics.api.Bgi.textHeight;
+import static com.juniverse.graphics.api.Bgi.textWidth;
 
 /**
  * Port of {@code FOURIER.C}: builds a square wave by summing the
@@ -30,14 +62,18 @@ import static com.juniverse.graphics.api.Bgi.*;
  * and {@code ggets} → {@link #readLine}.
  * <p>
  * Run with:
- * {@code mvn compile exec:java -Dexec.mainClass=com.juniverse.graphics.examples.mathdemo.FourierSeries}
+ * {@code mvn compile exec:java -Dexec.mainClass=FourierSeries}
  */
 public final class FourierSeries {
 
+    /** Logger of this class. */
     private static final Logger LOG = LoggerFactory.getLogger(FourierSeries.class);
 
+    /** Key code of Escape. */
     private static final int ESC = 0x1B;
+    /** Key code of Enter. */
     private static final int ENTER = 13;
+    /** Key code of Backspace. */
     private static final int BACKSPACE = 8;
 
     /** Checkerboard pattern used as background. */
@@ -45,21 +81,31 @@ public final class FourierSeries {
 
     /** Origin of the graph and wave scale (in pixels). */
     private static final int ORIGIN_X = 100;
+    /** Origin y. */
     private static final int ORIGIN_Y = 200;
+    /** Samples. */
     private static final int SAMPLES = 400;
+    /** Amplitude. */
     private static final double AMPLITUDE = 185.0;
 
+    /** Leading integer. */
     private static final Pattern LEADING_INTEGER = Pattern.compile("^\\s*([+-]?\\d+)");
 
+    /** Utility class: it is not instantiated. */
     private FourierSeries() {
     }
 
+    /**
+     * Entry point of the program.
+     *
+     * @param args the args
+     */
     public static void main(String[] args) {
         initGraph(DETECT, 0, "");
         int errorCode = graphResult();
         if (errorCode != GR_OK) {
             LOG.atError()
-                    .setMessage("Graphics error: {}")
+                    .setMessage(Constants.GRAPHICS_ERROR_LOG)
                     .addArgument(() -> graphErrorMsg(errorCode))
                     .log();
             return;
@@ -114,7 +160,12 @@ public final class FourierSeries {
         }
     }
 
-    /** Clears the screen, fills it with the blue pattern and draws the double frame. */
+    /**
+     * Clears the screen, fills it with the blue pattern and draws the double frame.
+     *
+     * @param maxX largest x coordinate
+     * @param maxY largest y coordinate
+     */
     private static void drawBackground(int maxX, int maxY) {
         clearDevice();
         setFillPattern(BACKGROUND_PATTERN, BgiColor.BLUE.code());
@@ -123,7 +174,11 @@ public final class FourierSeries {
         rectangle(0, 0, maxX, maxY);
     }
 
-    /** Draws the sum of the first {@code terms} odd harmonics. */
+    /**
+     * Draws the sum of the first {@code terms} odd harmonics.
+     *
+     * @param terms number of odd harmonics
+     */
     private static void drawSquareWave(int terms) {
         moveTo(ORIGIN_X, ORIGIN_Y);
         for (int i = 0; i <= SAMPLES; i++) {
@@ -149,7 +204,14 @@ public final class FourierSeries {
         return getch() == ESC;
     }
 
-    /** Writes formatted text at (x, y) (equivalent to gprintfxy). */
+    /**
+     * Writes formatted text at (x, y) (equivalent to gprintfxy).
+     *
+     * @param x x coordinate, in pixels
+     * @param y y coordinate, in pixels
+     * @param format format string
+     * @param arguments values of the format placeholders
+     */
     private static void printAt(int x, int y, String format, Object... arguments) {
         outTextXY(x, y, String.format(format, arguments));
     }
@@ -157,6 +219,10 @@ public final class FourierSeries {
     /**
      * Reads an integer typed in graphics mode at (x, y) (equivalent to
      * gscanfxy with "%i"). If the text does not start with a number it returns 0.
+     *
+     * @param x x coordinate, in pixels
+     * @param y y coordinate, in pixels
+     * @return the number, or 0 if there is none
      */
     private static int readInt(int x, int y) {
         Matcher matcher = LEADING_INTEGER.matcher(readLine(x, y));
@@ -177,6 +243,10 @@ public final class FourierSeries {
      * Before writing each character the portion of the screen it
      * is going to cover is saved; this way, when it is deleted the exact background is restored (the
      * blue pattern) instead of painting a black hole.
+     *
+     * @param x x coordinate, in pixels
+     * @param y y coordinate, in pixels
+     * @return the text
      */
     private static String readLine(int x, int y) {
         int charWidth = textWidth("H");
@@ -216,7 +286,12 @@ public final class FourierSeries {
         return text.toString();
     }
 
-    /** Draws or erases (with XOR) the cursor under the current position. */
+    /**
+     * Draws or erases (with XOR) the cursor under the current position.
+     *
+     * @param charWidth width of a character cell
+     * @param charHeight height of a character cell
+     */
     private static void toggleCursor(int charWidth, int charHeight) {
         setWriteMode(RasterOperation.XOR);
         line(getX(), getY() + charHeight, getX() + charWidth - 1, getY() + charHeight);

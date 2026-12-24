@@ -1,15 +1,28 @@
 package com.juniverse.graphics.examples.functionsamples;
 
+import com.juniverse.graphics.enums.FillPattern;
+import com.juniverse.graphics.enums.HorizontalAlignment;
+import com.juniverse.graphics.enums.VerticalAlignment;
 import com.juniverse.graphics.examples.exception.ExampleAbortedException;
-import com.juniverse.graphics.style.FillPattern;
-import com.juniverse.graphics.text.HorizontalAlignment;
-import com.juniverse.graphics.text.VerticalAlignment;
 
+import com.juniverse.graphics.examples.util.Constants;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Locale;
 
-import static com.juniverse.graphics.api.Bgi.*;
+import static com.juniverse.graphics.api.Bgi.DETECT;
+import static com.juniverse.graphics.api.Bgi.GR_OK;
+import static com.juniverse.graphics.api.Bgi.getMaxColor;
+import static com.juniverse.graphics.api.Bgi.getMaxX;
+import static com.juniverse.graphics.api.Bgi.getMaxY;
+import static com.juniverse.graphics.api.Bgi.getch;
+import static com.juniverse.graphics.api.Bgi.graphErrorMsg;
+import static com.juniverse.graphics.api.Bgi.graphResult;
+import static com.juniverse.graphics.api.Bgi.initGraph;
+import static com.juniverse.graphics.api.Bgi.outTextXY;
+import static com.juniverse.graphics.api.Bgi.setTextJustify;
+import static com.juniverse.graphics.api.Bgi.setWindowTitle;
+import static com.juniverse.graphics.api.Bgi.textHeight;
 
 /**
  * Window state shared by the function samples: the variables that every Borland
@@ -18,6 +31,7 @@ import static com.juniverse.graphics.api.Bgi.*;
  */
 public final class SampleScreen {
 
+    /** Key code of Escape. */
     public static final int ESC = 0x1B;
 
     /** Names of the fill styles, as the Borland programs printed them. */
@@ -29,10 +43,14 @@ public final class SampleScreen {
     public static final List<String> LINE_STYLE_NAMES = List.of(
             "SOLID_LINE", "DOTTED_LINE", "CENTER_LINE", "DASHED_LINE", "USERBIT_LINE");
 
+    /** Max x. */
     private final int maxX;
+    /** Max y. */
     private final int maxY;
+    /** Max color. */
     private final int maxColor;
 
+    /** Utility class: it is not instantiated. */
     private SampleScreen() {
         this.maxX = getMaxX();
         this.maxY = getMaxY();
@@ -44,49 +62,89 @@ public final class SampleScreen {
      * that every sample begins with).
      *
      * @throws ExampleAbortedException if the graphics system cannot be started
+     * @param title title to show
+     * @return the screen
      */
     public static SampleScreen open(String title) {
         initGraph(DETECT, 0, "");
         int errorCode = graphResult();
         if (errorCode != GR_OK) {
-            throw new ExampleAbortedException("Graphics error: " + graphErrorMsg(errorCode));
+            throw new ExampleAbortedException(Constants.GRAPHICS_ERROR_PREFIX + graphErrorMsg(errorCode));
         }
         return attach(title);
     }
 
-    /** Wraps the window that the sample itself opened with {@code initgraph}. */
+    /**
+     * Wraps the window that the sample itself opened with {@code initgraph}.
+     *
+     * @param title title to show
+     * @return the screen
+     */
     public static SampleScreen attach(String title) {
-        setWindowTitle("SDL Graphics - " + title);
+        setWindowTitle(Constants.WINDOW_TITLE_PREFIX + title);
         return new SampleScreen();
     }
 
+    /**
+     * Max x.
+     *
+     * @return the max x
+     */
     public int maxX() {
         return maxX;
     }
 
+    /**
+     * Max y.
+     *
+     * @return the max y
+     */
     public int maxY() {
         return maxY;
     }
 
+    /**
+     * Horizontal center of the screen.
+     *
+     * @return the x coordinate
+     */
     public int midX() {
         return maxX / 2;
     }
 
+    /**
+     * Vertical center of the screen.
+     *
+     * @return the y coordinate
+     */
     public int midY() {
         return maxY / 2;
     }
 
-    /** Highest color index ({@code getmaxcolor()} when the window was opened). */
+    /**
+     * Highest color index ({@code getmaxcolor()} when the window was opened).
+     *
+     * @return the color index
+     */
     public int maxColor() {
         return maxColor;
     }
 
-    /** Height of a text line, as the programs measured it with {@code textheight("W")}. */
+    /**
+     * Height of a text line, as the programs measured it with {@code textheight("W")}.
+     *
+     * @return the height in pixels
+     */
     public int lineHeight() {
         return textHeight("W");
     }
 
-    /** Fill styles from {@code first} to the one before {@code USER_FILL}, in BGI order. */
+    /**
+     * Fill styles from {@code first} to the one before {@code USER_FILL}, in BGI order.
+     *
+     * @param first first element
+     * @return the fill styles
+     */
     public static List<FillPattern> fillPatterns(FillPattern first) {
         return Arrays.stream(FillPattern.values())
                 .filter(pattern -> pattern.ordinal() >= first.ordinal() && pattern != FillPattern.USER)
@@ -98,7 +156,14 @@ public final class SampleScreen {
         setTextJustify(HorizontalAlignment.CENTER, VerticalAlignment.CENTER);
     }
 
-    /** Writes the text at the position, with a formatted message ({@code sprintf} + {@code outtextxy}). */
+    /**
+     * Writes the text at the position, with a formatted message ({@code sprintf} + {@code outtextxy}).
+     *
+     * @param x x coordinate, in pixels
+     * @param y y coordinate, in pixels
+     * @param format format string
+     * @param arguments values of the format placeholders
+     */
     public void print(int x, int y, String format, Object... arguments) {
         outTextXY(x, y, String.format(Locale.ROOT, format, arguments));
     }
@@ -107,11 +172,13 @@ public final class SampleScreen {
      * Waits for a key ({@code getch}). ESC ends the sample: it throws
      * {@link ExampleAbortedException}, caught by {@link SampleRunner}, instead of the
      * {@code exit()} of the originals.
+     *
+     * @return the key code
      */
     public int waitKey() {
         int key = getch();
         if (key == ESC) {
-            throw new ExampleAbortedException("Sample aborted with ESC");
+            throw new ExampleAbortedException(Constants.SAMPLE_ABORTED_MESSAGE);
         }
         if (key == 0) {
             getch();

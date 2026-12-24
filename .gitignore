@@ -33,3 +33,8 @@ nbactions.xml
 
 ### VS Code ###
 .vscode/
+
+
+# Secrets and quality reports
+.env
+.quality/

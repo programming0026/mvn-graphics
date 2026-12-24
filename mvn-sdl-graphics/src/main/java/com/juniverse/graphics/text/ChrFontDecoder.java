@@ -1,8 +1,11 @@
 package com.juniverse.graphics.text;
 
 import com.juniverse.graphics.exception.FontLoadException;
+import com.juniverse.graphics.util.Constants;
+import java.nio.BufferUnderflowException;
 import java.nio.ByteBuffer;
 import java.nio.ByteOrder;
+import java.util.Arrays;
 
 /**
  * Decoder of Borland {@code .CHR} stroke fonts (what {@code installuserfont} loads).
@@ -18,23 +21,40 @@ import java.nio.ByteOrder;
  */
 public final class ChrFontDecoder {
 
+    /** Block start. */
     private static final int BLOCK_START = 0x80;
+    /** Op end. */
     private static final int OP_END = 0;
+    /** Op move. */
     private static final int OP_MOVE = 2;
+    /** Op line. */
     private static final int OP_LINE = 3;
 
-    /** Decodes the content of a {@code .CHR} file. */
+    /**
+     * Decodes the content of a {@code .CHR} file.
+     *
+     * @param data bytes to process
+     * @param name name
+     * @return the decoded value
+     */
     public StrokeFont decode(byte[] data, String name) {
         try {
             return decodeBlock(data, name);
-        } catch (IndexOutOfBoundsException | java.nio.BufferUnderflowException e) {
+        } catch (IndexOutOfBoundsException | BufferUnderflowException e) {
             throw new FontLoadException("Truncated font file " + name, e);
         }
     }
 
+    /**
+     * Reads the font block of a .CHR file.
+     *
+     * @param data bytes to process
+     * @param name name
+     * @return the font
+     */
     private StrokeFont decodeBlock(byte[] data, String name) {
         if (data.length < BLOCK_START + 16 || data[0] != 'P' || data[1] != 'K' || data[2] != 8 || data[3] != 8) {
-            throw new FontLoadException("Invalid font file " + name);
+            throw new FontLoadException(Constants.INVALID_FONT_FILE_MESSAGE + name);
         }
         ByteBuffer buffer = ByteBuffer.wrap(data).order(ByteOrder.LITTLE_ENDIAN);
         buffer.position(BLOCK_START + 1);
@@ -47,7 +67,7 @@ public final class ChrFontDecoder {
         buffer.get();
         int descender = buffer.get();
         if (count == 0 || capHeight <= 0) {
-            throw new FontLoadException("Invalid font file " + name);
+            throw new FontLoadException(Constants.INVALID_FONT_FILE_MESSAGE + name);
         }
 
         int tablesStart = BLOCK_START + 16;
@@ -72,7 +92,14 @@ public final class ChrFontDecoder {
         return new StrokeFont(capHeight - descender, segments, advances);
     }
 
-    /** Converts the strokes of a glyph into segments with Y growing downwards. */
+    /**
+     * Converts the strokes of a glyph into segments with Y growing downwards.
+     *
+     * @param data bytes to process
+     * @param start the start
+     * @param capHeight height of the capital letters
+     * @return the segments
+     */
     private static int[] strokes(byte[] data, int start, int capHeight) {
         int[] segments = new int[16];
         int used = 0;
@@ -89,7 +116,7 @@ public final class ChrFontDecoder {
             int y = capHeight - signed7(second);
             if (operation == OP_LINE) {
                 if (used + 4 > segments.length) {
-                    segments = java.util.Arrays.copyOf(segments, segments.length * 2);
+                    segments = Arrays.copyOf(segments, segments.length * 2);
                 }
                 segments[used++] = penX;
                 segments[used++] = penY;
@@ -101,9 +128,15 @@ public final class ChrFontDecoder {
                 penY = y;
             }
         }
-        return java.util.Arrays.copyOf(segments, used);
+        return Arrays.copyOf(segments, used);
     }
 
+    /**
+     * Reads a signed number of 7 bits.
+     *
+     * @param value value to use
+     * @return the number
+     */
     private static int signed7(int value) {
         return (byte) ((value & 0x7F) << 1) / 2;
     }

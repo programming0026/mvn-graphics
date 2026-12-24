@@ -6,6 +6,11 @@ package com.juniverse.graphics.exception;
  */
 public class PlatformException extends RuntimeException {
 
+    /**
+     * Creates a new {@code PlatformException}.
+     *
+     * @param message message to show
+     */
     public PlatformException(String message) {
         super(message);
     }

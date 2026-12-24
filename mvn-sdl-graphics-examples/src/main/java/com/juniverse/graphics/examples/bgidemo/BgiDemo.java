@@ -1,16 +1,25 @@
 package com.juniverse.graphics.examples.bgidemo;
 
+import com.juniverse.graphics.dto.ViewportDto;
+import com.juniverse.graphics.enums.FontName;
+import com.juniverse.graphics.enums.HorizontalAlignment;
+import com.juniverse.graphics.enums.ScalingMode;
+import com.juniverse.graphics.enums.TextDirection;
+import com.juniverse.graphics.enums.VerticalAlignment;
 import com.juniverse.graphics.examples.exception.ExampleAbortedException;
-import com.juniverse.graphics.dto.Viewport;
-import com.juniverse.graphics.platform.ScalingMode;
-import com.juniverse.graphics.text.FontName;
-import com.juniverse.graphics.text.HorizontalAlignment;
-import com.juniverse.graphics.text.TextDirection;
-import com.juniverse.graphics.text.VerticalAlignment;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-import static com.juniverse.graphics.api.Bgi.*;
+import static com.juniverse.graphics.api.Bgi.EGA;
+import static com.juniverse.graphics.api.Bgi.VGA;
+import static com.juniverse.graphics.api.Bgi.clearDevice;
+import static com.juniverse.graphics.api.Bgi.closeGraph;
+import static com.juniverse.graphics.api.Bgi.getViewSettings;
+import static com.juniverse.graphics.api.Bgi.getch;
+import static com.juniverse.graphics.api.Bgi.outTextXY;
+import static com.juniverse.graphics.api.Bgi.setTextJustify;
+import static com.juniverse.graphics.api.Bgi.setWindowScaling;
+import static com.juniverse.graphics.api.Bgi.setWindowTitle;
 
 /**
  * Port of {@code BGIDEMO.C}, the official demonstration of the Borland Graphics
@@ -24,11 +33,18 @@ import static com.juniverse.graphics.api.Bgi.*;
  */
 public final class BgiDemo {
 
+    /** Logger of this class. */
     private static final Logger LOG = LoggerFactory.getLogger(BgiDemo.class);
 
+    /** Utility class: it is not instantiated. */
     private BgiDemo() {
     }
 
+    /**
+     * Entry point of the program.
+     *
+     * @param args the args
+     */
     public static void main(String[] args) {
         try {
             DemoFrame frame = DemoFrame.initialize();
@@ -45,7 +61,11 @@ public final class BgiDemo {
         }
     }
 
-    /** Runs all the demonstrations in the original order. */
+    /**
+     * Runs all the demonstrations in the original order.
+     *
+     * @param frame shared frame of the demonstration
+     */
     private static void runAll(DemoFrame frame) {
         ColorDemos colors = new ColorDemos(frame);
         PixelDemos pixels = new PixelDemos(frame);
@@ -81,11 +101,15 @@ public final class BgiDemo {
         sayGoodbye(frame);
     }
 
-    /** Goodbye screen (SayGoodbye). */
+    /**
+     * Goodbye screen (SayGoodbye).
+     *
+     * @param frame shared frame of the demonstration
+     */
     private static void sayGoodbye(DemoFrame frame) {
         frame.mainWindow("== Finale ==");
 
-        Viewport view = getViewSettings();
+        ViewportDto view = getViewSettings();
         frame.changeTextStyle(FontName.TRIPLEX, TextDirection.HORIZONTAL, 4);
         setTextJustify(HorizontalAlignment.CENTER, VerticalAlignment.CENTER);
         int h = view.bottom() - view.top();

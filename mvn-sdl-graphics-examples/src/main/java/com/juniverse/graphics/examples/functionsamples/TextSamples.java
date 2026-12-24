@@ -1,17 +1,30 @@
 package com.juniverse.graphics.examples.functionsamples;
 
-import com.juniverse.graphics.dto.TextSettings;
+import com.juniverse.graphics.dto.TextSettingsDto;
+import com.juniverse.graphics.enums.FontName;
+import com.juniverse.graphics.enums.HorizontalAlignment;
+import com.juniverse.graphics.enums.TextDirection;
+import com.juniverse.graphics.enums.VerticalAlignment;
+import com.juniverse.graphics.examples.util.Constants;
+import com.juniverse.graphics.examples.util.FunctionNames;
 import com.juniverse.graphics.exception.FontLoadException;
-import com.juniverse.graphics.text.FontName;
-import com.juniverse.graphics.text.HorizontalAlignment;
-import com.juniverse.graphics.text.TextDirection;
-import com.juniverse.graphics.text.VerticalAlignment;
 
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
 
-import static com.juniverse.graphics.api.Bgi.*;
+import static com.juniverse.graphics.api.Bgi.clearDevice;
+import static com.juniverse.graphics.api.Bgi.getTextSettings;
+import static com.juniverse.graphics.api.Bgi.installUserFont;
+import static com.juniverse.graphics.api.Bgi.line;
+import static com.juniverse.graphics.api.Bgi.moveTo;
+import static com.juniverse.graphics.api.Bgi.outText;
+import static com.juniverse.graphics.api.Bgi.outTextXY;
+import static com.juniverse.graphics.api.Bgi.setTextJustify;
+import static com.juniverse.graphics.api.Bgi.setTextStyle;
+import static com.juniverse.graphics.api.Bgi.setUserCharSize;
+import static com.juniverse.graphics.api.Bgi.textHeight;
+import static com.juniverse.graphics.api.Bgi.textWidth;
 
 /**
  * Ports of the SDL_bgi test programs about text: {@code outtext}, {@code outtextxy},
@@ -22,20 +35,27 @@ public final class TextSamples {
 
     /** System property with the path of the {@code .CHR} file that {@code installuserfont} loads. */
     public static final String USER_FONT_PROPERTY = "bgi.userfont";
+    /** Default user font. */
     private static final String DEFAULT_USER_FONT = "USER.CHR";
 
+    /** Style names. */
     private static final List<String> STYLE_NAMES = List.of("DEFAULT font", "TRIPLEX font", "SMALL font",
             "SANS SERIF font", "GOTHIC font", "SCRIPT font", "SIMPLEX font", "TRIPLEX SCRIPT font",
             "COMPLEX font", "EUROPEAN font", "BOLD font");
+    /** Font names. */
     private static final List<String> FONT_NAMES = List.of("DEFAULT_FONT", "TRIPLEX_FONT", "SMALL_FONT",
             "SANS_SERIF_FONT", "GOTHIC_FONT", "SCRIPT_FONT", "SIMPLEX_FONT", "TRIPLEX_SCRIPT_FONT",
             "COMPLEX_FONT", "EUROPEAN_FONT", "BOLD_FONT", "USER_FONT");
+    /** Direction names. */
     private static final List<String> DIRECTION_NAMES = List.of("HORIZ_DIR", "VERT_DIR");
-    private static final List<String> HORIZONTAL_NAMES = List.of("LEFT_TEXT", "CENTER_TEXT", "RIGHT_TEXT");
-    private static final List<String> VERTICAL_NAMES = List.of("BOTTOM_TEXT", "CENTER_TEXT", "TOP_TEXT");
+    /** Horizontal names. */
+    private static final List<String> HORIZONTAL_NAMES = List.of("LEFT_TEXT", Constants.CENTER_TEXT_NAME, "RIGHT_TEXT");
+    /** Vertical names. */
+    private static final List<String> VERTICAL_NAMES = List.of("BOTTOM_TEXT", Constants.CENTER_TEXT_NAME, "TOP_TEXT");
 
+    /** Shows how to use {@code outtext}. */
     public void outTextSample() {
-        SampleRunner.run("outtext", s -> {
+        SampleRunner.run(FunctionNames.OUTTEXT, s -> {
             moveTo(s.midX(), s.midY());
             outText("This ");
             outText("is ");
@@ -45,15 +65,17 @@ public final class TextSamples {
         });
     }
 
+    /** Shows how to use {@code outtextxy}. */
     public void outTextXYSample() {
-        SampleRunner.run("outtextxy", s -> {
+        SampleRunner.run(FunctionNames.OUTTEXTXY, s -> {
             outTextXY(s.midX(), s.midY(), "This is a test.");
             s.waitKey();
         });
     }
 
+    /** Shows how to use {@code settextjustify}. */
     public void setTextJustifySample() {
-        SampleRunner.run("settextjustify", s -> {
+        SampleRunner.run(FunctionNames.SETTEXTJUSTIFY, s -> {
             for (HorizontalAlignment horizontal : HorizontalAlignment.values()) {
                 for (VerticalAlignment vertical : VerticalAlignment.values()) {
                     clearDevice();
@@ -68,8 +90,9 @@ public final class TextSamples {
         });
     }
 
+    /** Shows how to use {@code settextstyle}. */
     public void setTextStyleSample() {
-        SampleRunner.run("settextstyle", s -> {
+        SampleRunner.run(FunctionNames.SETTEXTSTYLE, s -> {
             s.centerText();
             int size = 1;
             for (FontName font : FontName.bgiFonts()) {
@@ -84,9 +107,10 @@ public final class TextSamples {
         });
     }
 
+    /** Shows how to use {@code gettextsettings}. */
     public void getTextSettingsSample() {
-        SampleRunner.run("gettextsettings", s -> {
-            TextSettings info = getTextSettings();
+        SampleRunner.run(FunctionNames.GETTEXTSETTINGS, s -> {
+            TextSettingsDto info = getTextSettings();
             int height = s.lineHeight();
             s.centerText();
             s.print(s.midX(), s.midY(), "%s is the text style.", FONT_NAMES.get(info.font().ordinal()));
@@ -101,8 +125,9 @@ public final class TextSamples {
         });
     }
 
+    /** Shows how to use {@code setusercharsize}. */
     public void setUserCharSizeSample() {
-        SampleRunner.run("setusercharsize", s -> {
+        SampleRunner.run(FunctionNames.SETUSERCHARSIZE, s -> {
             setTextStyle(FontName.TRIPLEX, TextDirection.HORIZONTAL, 4);
             moveTo(0, s.maxY() / 2);
             outText("Norm ");
@@ -114,12 +139,13 @@ public final class TextSamples {
         });
     }
 
+    /** Shows how to use {@code textheight}. */
     public void textHeightSample() {
-        SampleRunner.run("textheight", s -> {
+        SampleRunner.run(FunctionNames.TEXTHEIGHT, s -> {
             int y = 0;
             for (int size = 1; size < 11; size++) {
                 setTextStyle(FontName.TRIPLEX, TextDirection.HORIZONTAL, size);
-                String message = "Size: " + size;
+                String message = Constants.SIZE_PREFIX + size;
                 outTextXY(1, y, message);
                 y += textHeight(message);
             }
@@ -127,14 +153,15 @@ public final class TextSamples {
         });
     }
 
+    /** Shows how to use {@code textwidth}. */
     public void textWidthSample() {
-        SampleRunner.run("textwidth", s -> {
+        SampleRunner.run(FunctionNames.TEXTWIDTH, s -> {
             int x = 0;
             int y = s.maxY() / 2;
             setTextJustify(HorizontalAlignment.LEFT, VerticalAlignment.CENTER);
             for (int size = 1; size < 11; size++) {
                 setTextStyle(FontName.TRIPLEX, TextDirection.HORIZONTAL, size);
-                String message = "Size: " + size;
+                String message = Constants.SIZE_PREFIX + size;
                 outTextXY(x, y, message);
                 x += textWidth(message);
             }
@@ -147,7 +174,7 @@ public final class TextSamples {
      * path in the system property {@value #USER_FONT_PROPERTY}). Without the file it only explains it.
      */
     public void installUserFontSample() {
-        SampleRunner.run("installuserfont", s -> {
+        SampleRunner.run(FunctionNames.INSTALLUSERFONT, s -> {
             Path file = Path.of(System.getProperty(USER_FONT_PROPERTY, DEFAULT_USER_FONT));
             if (!Files.isRegularFile(file)) {
                 explainMissingFont(s, file);
@@ -165,6 +192,12 @@ public final class TextSamples {
         });
     }
 
+    /**
+     * Tells the user that the font file was not found.
+     *
+     * @param s screen of the sample
+     * @param file file to use
+     */
     private static void explainMissingFont(SampleScreen s, Path file) {
         s.centerText();
         int height = s.lineHeight();

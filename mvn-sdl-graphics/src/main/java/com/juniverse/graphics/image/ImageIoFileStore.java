@@ -1,5 +1,7 @@
 package com.juniverse.graphics.image;
 
+import com.juniverse.graphics.util.Headless;
+
 import javax.imageio.ImageIO;
 import java.awt.image.BufferedImage;
 import java.io.IOException;
@@ -12,14 +14,14 @@ import java.util.Locale;
  */
 public final class ImageIoFileStore implements ImageFileStore {
 
+    /** Default format. */
     private static final String DEFAULT_FORMAT = "bmp";
 
     static {
-        if (System.getProperty("java.awt.headless") == null) {
-            System.setProperty("java.awt.headless", "true");
-        }
+        Headless.enableIfUnset();
     }
 
+    /** {@inheritDoc} */
     @Override
     public BgiImage read(Path file) throws IOException {
         BufferedImage source = ImageIO.read(file.toFile());
@@ -35,6 +37,7 @@ public final class ImageIoFileStore implements ImageFileStore {
         return new BgiImage(width, height, pixels);
     }
 
+    /** {@inheritDoc} */
     @Override
     public void write(Path file, BgiImage image) throws IOException {
         BufferedImage target = new BufferedImage(image.width(), image.height(), BufferedImage.TYPE_INT_RGB);
@@ -45,6 +48,12 @@ public final class ImageIoFileStore implements ImageFileStore {
         }
     }
 
+    /**
+     * Deduces the image format from the file extension.
+     *
+     * @param file file to use
+     * @return the format name
+     */
     private static String formatOf(Path file) {
         String name = file.getFileName().toString();
         int dot = name.lastIndexOf('.');

@@ -1,6 +1,7 @@
 package com.juniverse.graphics.examples.functionsamples;
 
 import com.juniverse.graphics.examples.exception.ExampleAbortedException;
+import com.juniverse.graphics.examples.util.Constants;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -14,21 +15,26 @@ import static com.juniverse.graphics.api.Bgi.closeGraph;
  */
 public final class SampleRunner {
 
+    /** Logger of this class. */
     private static final Logger LOG = LoggerFactory.getLogger(SampleRunner.class);
 
+    /** Utility class: it is not instantiated. */
     private SampleRunner() {
     }
 
     /**
      * Runs a sample that calls {@code initgraph} itself (to check its result) or that never opens
      * graphics: it only provides the early end with ESC and the final {@code closegraph}.
+     *
+     * @param name name
+     * @param body code to run
      */
     public static void runRaw(String name, Runnable body) {
         try {
             body.run();
         } catch (ExampleAbortedException e) {
             LOG.atInfo()
-                    .setMessage("Sample {} ended early: {}")
+                    .setMessage(Constants.SAMPLE_ENDED_EARLY_LOG)
                     .addArgument(name)
                     .addArgument(e::getMessage)
                     .log();
@@ -37,7 +43,12 @@ public final class SampleRunner {
         }
     }
 
-    /** Runs a sample that only writes text (it opens the window in "text mode"). */
+    /**
+     * Runs a sample that only writes text (it opens the window in "text mode").
+     *
+     * @param name name
+     * @param body code to run
+     */
     public static void runConsole(String name, Consumer<TextConsole> body) {
         runRaw(name, () -> body.accept(TextConsole.open(name)));
     }
@@ -51,7 +62,7 @@ public final class SampleRunner {
             body.accept(SampleScreen.open(name));
         } catch (ExampleAbortedException e) {
             LOG.atInfo()
-                    .setMessage("Sample {} ended early: {}")
+                    .setMessage(Constants.SAMPLE_ENDED_EARLY_LOG)
                     .addArgument(name)
                     .addArgument(e::getMessage)
                     .log();

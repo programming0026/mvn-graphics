@@ -9,13 +9,16 @@ import java.util.Random;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+/** Tests of {@code FireSimulation}. */
 public class FireSimulationTest {
 
+    /** Black. */
     private static final int BLACK = 0xFF000000;
 
+    /** Verifies that fire rises from bottom and top rows stay black. */
     @Test
     public void fireRisesFromBottomAndTopRowsStayBlack() {
-        FireEffect.FireSimulation fire = new FireEffect.FireSimulation(new Random(42));
+        FireSimulation fire = new FireSimulation(new Random(42));
         for (int frame = 0; frame < 100; frame++) {
             fire.step();
         }
@@ -24,8 +27,8 @@ public class FireSimulationTest {
         palette[0] = BLACK;
         BgiImage image = fire.render(palette);
 
-        assertEquals(FireEffect.FireSimulation.WIDTH, image.width());
-        assertEquals(FireEffect.FireSimulation.HEIGHT, image.height());
+        assertEquals(FireSimulation.WIDTH, image.width());
+        assertEquals(FireSimulation.HEIGHT, image.height());
         for (int x = 0; x < image.width(); x++) {
             assertEquals(BLACK, image.pixel(x, 0));
         }

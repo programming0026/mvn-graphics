@@ -1,13 +1,19 @@
 package com.juniverse.graphics.testing;
 
-import com.juniverse.graphics.dto.Size;
+import com.juniverse.graphics.dto.CloseRequestedDto;
+import com.juniverse.graphics.dto.DisplaySpecDto;
+import com.juniverse.graphics.dto.ExposedDto;
+import com.juniverse.graphics.dto.ExtendedKeyPressedDto;
 import com.juniverse.graphics.dto.InputEvent;
+import com.juniverse.graphics.dto.KeyTypedDto;
+import com.juniverse.graphics.dto.MouseButtonChangedDto;
+import com.juniverse.graphics.dto.MouseMovedDto;
+import com.juniverse.graphics.dto.QuitRequestedDto;
+import com.juniverse.graphics.dto.ResizedDto;
+import com.juniverse.graphics.dto.ScreenSizeDto;
+import com.juniverse.graphics.dto.SizeDto;
 import com.juniverse.graphics.platform.Display;
-import com.juniverse.graphics.dto.DisplaySpec;
 import com.juniverse.graphics.platform.Platform;
-import com.juniverse.graphics.platform.ScalingMode;
-import com.juniverse.graphics.dto.ScreenSize;
-import com.juniverse.graphics.raster.FrameBuffer;
 
 import java.util.ArrayDeque;
 import java.util.ArrayList;
@@ -21,20 +27,29 @@ import java.util.function.Consumer;
  */
 public final class FakePlatform implements Platform {
 
+    /** Pending events. */
     private final Deque<InputEvent> pendingEvents = new ArrayDeque<>();
+    /** Displays. */
     private final List<FakeDisplay> displays = new ArrayList<>();
+    /** Closed. */
     private boolean closed;
+    /** Messages of the error boxes. */
+    private final List<String> errorMessages = new ArrayList<>();
 
+    /** {@inheritDoc} */
     @Override
-    public Display openDisplay(DisplaySpec spec) {
-        FakeDisplay display = new FakeDisplay(displays.size() + 1, new Size(spec.width(), spec.height()));
+    public Display openDisplay(DisplaySpecDto spec) {
+        FakeDisplay display = new FakeDisplay(displays.size() + 1, new SizeDto(spec.width(), spec.height()));
         displays.add(display);
         return display;
     }
 
+    /**
+     * Delivers the pending events. Events for a window that is not open yet wait for it (a
+     * program can open several windows in a row).
+     */
     @Override
     public void pollEvents(Consumer<InputEvent> consumer) {
-        // events for a window that is not open yet wait for it (a program can open several in a row)
         Deque<InputEvent> waiting = new ArrayDeque<>();
         while (!pendingEvents.isEmpty()) {
             InputEvent event = pendingEvents.poll();
@@ -47,28 +62,47 @@ public final class FakePlatform implements Platform {
         pendingEvents.addAll(waiting);
     }
 
+    /**
+     * Display that an event belongs to.
+     *
+     * @param event event to process
+     * @return the display identifier
+     */
     private static int displayOf(InputEvent event) {
         return switch (event) {
-            case InputEvent.KeyTyped e -> e.displayId();
-            case InputEvent.ExtendedKeyPressed e -> e.displayId();
-            case InputEvent.MouseMoved e -> e.displayId();
-            case InputEvent.MouseButtonChanged e -> e.displayId();
-            case InputEvent.CloseRequested e -> e.displayId();
-            case InputEvent.Resized e -> e.displayId();
-            case InputEvent.Exposed e -> e.displayId();
-            case InputEvent.QuitRequested e -> 0;
+            case KeyTypedDto e -> e.displayId();
+            case ExtendedKeyPressedDto e -> e.displayId();
+            case MouseMovedDto e -> e.displayId();
+            case MouseButtonChangedDto e -> e.displayId();
+            case CloseRequestedDto e -> e.displayId();
+            case ResizedDto e -> e.displayId();
+            case ExposedDto e -> e.displayId();
+            case QuitRequestedDto e -> 0;
         };
     }
 
+    /** {@inheritDoc} */
     @Override
-    public ScreenSize screenSize() {
-        return new ScreenSize(1920, 1080);
+    public ScreenSizeDto screenSize() {
+        return new ScreenSizeDto(1920, 1080);
     }
 
+    /** {@inheritDoc} */
     @Override
     public void showErrorMessage(String title, String message) {
+        errorMessages.add(message);
     }
 
+    /**
+     * Error boxes shown so far.
+     *
+     * @return their messages
+     */
+    public List<String> errorMessages() {
+        return errorMessages;
+    }
+
+    /** {@inheritDoc} */
     @Override
     public void close() {
         closed = true;
@@ -79,84 +113,22 @@ public final class FakePlatform implements Platform {
         pendingEvents.add(event);
     }
 
+    /**
+     * Displays.
+     *
+     * @return the displays
+     */
     public List<FakeDisplay> displays() {
         return displays;
     }
 
+    /**
+     * Tells whether it is closed.
+     *
+     * @return whether it is closed
+     */
     public boolean isClosed() {
         return closed;
     }
 
-    /** Fake window that counts the presentations. */
-    public static final class FakeDisplay implements Display {
-        private final int id;
-        private int presentCount;
-        private int lastBorderArgb;
-        private ScalingMode scalingMode = ScalingMode.RESIZE;
-        private Size outputSize;
-        private Size lastPageSize;
-        private boolean closed;
-
-        private FakeDisplay(int id, Size outputSize) {
-            this.id = id;
-            this.outputSize = outputSize;
-        }
-
-        @Override
-        public Size outputSize() {
-            return outputSize;
-        }
-
-        /** Simulates the user resizing the window. */
-        public void setOutputSize(Size outputSize) {
-            this.outputSize = outputSize;
-        }
-
-        /** Size of the last presented page. */
-        public Size lastPageSize() {
-            return lastPageSize;
-        }
-
-        @Override
-        public int id() {
-            return id;
-        }
-
-        @Override
-        public void present(FrameBuffer page, Size area, int borderArgb) {
-            presentCount++;
-            lastBorderArgb = borderArgb;
-            lastPageSize = area;
-        }
-
-        @Override
-        public void setScalingMode(ScalingMode mode) {
-            scalingMode = mode;
-        }
-
-        public int lastBorderArgb() {
-            return lastBorderArgb;
-        }
-
-        public ScalingMode scalingMode() {
-            return scalingMode;
-        }
-
-        @Override
-        public void setTitle(String title) {
-        }
-
-        @Override
-        public void close() {
-            closed = true;
-        }
-
-        public int presentCount() {
-            return presentCount;
-        }
-
-        public boolean isClosed() {
-            return closed;
-        }
-    }
 }

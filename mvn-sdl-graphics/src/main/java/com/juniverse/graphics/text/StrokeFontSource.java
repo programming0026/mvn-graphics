@@ -1,6 +1,6 @@
 package com.juniverse.graphics.text;
 
-import com.juniverse.graphics.dto.FontSpec;
+import com.juniverse.graphics.dto.FontSpecDto;
 
 /**
  * Provides the stroke fonts to {@link StrokeGlyphRasterizer}. Allows loading them from the
@@ -8,6 +8,11 @@ import com.juniverse.graphics.dto.FontSpec;
  */
 public interface StrokeFontSource {
 
-    /** Stroke font that the specification asks for (a bundled font or an installed user font). */
-    StrokeFont load(FontSpec spec);
+    /**
+     * Stroke font that the specification asks for (a bundled font or an installed user font).
+     *
+     * @param spec specification of the font
+     * @return the font
+     */
+    StrokeFont load(FontSpecDto spec);
 }

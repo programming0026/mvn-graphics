@@ -1,6 +1,7 @@
 package com.juniverse.graphics.text;
 
-import com.juniverse.graphics.dto.FontSpec;
+import com.juniverse.graphics.dto.FontSpecDto;
+import com.juniverse.graphics.enums.FontName;
 import org.junit.jupiter.api.Test;
 
 import java.util.HashSet;
@@ -12,8 +13,10 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+/** Tests of {@code CodePage437}. */
 public class CodePage437Test {
 
+    /** As with a C char, only the lower 8 bits of the code count. */
     @Test
     public void mapsDosCodesToTheCharactersShownOnScreen() {
         assertEquals('A', CodePage437.toUnicode('A'));
@@ -25,11 +28,11 @@ public class CodePage437Test {
         assertEquals('░', CodePage437.toUnicode(0xB0));
         assertEquals('█', CodePage437.toUnicode(0xDB));
         assertEquals('■', CodePage437.toUnicode(0xFE));
-        // Same as a C char: only the lower 8 bits count.
         assertEquals('Ç', CodePage437.toUnicode((byte) 0x80));
         assertEquals("Ñandú", CodePage437.decode(new byte[]{(byte) 0xA5, 'a', 'n', 'd', (byte) 0xA3}));
     }
 
+    /** Verifies that every code has a visible unique character. */
     @Test
     public void everyCodeHasAVisibleUniqueCharacter() {
         Set<Character> characters = new HashSet<>();
@@ -41,10 +44,11 @@ public class CodePage437Test {
         assertEquals(0xFE, characters.size());
     }
 
+    /** Verifies that awt rasterizer draws control characters as question mark. */
     @Test
     public void awtRasterizerDrawsControlCharactersAsQuestionMark() {
         AwtGlyphRasterizer rasterizer = new AwtGlyphRasterizer();
-        FontSpec spec = new FontSpec(FontName.TRIPLEX, 24, 1.0);
+        FontSpecDto spec = new FontSpecDto(FontName.TRIPLEX, 24, 1.0);
 
         TextMask control = rasterizer.render("\u0085", spec);
         TextMask question = rasterizer.render("?", spec);
@@ -55,6 +59,12 @@ public class CodePage437Test {
         assertTrue(rasterizer.render("ñ", spec).width() > 0);
     }
 
+    /**
+     * Flattens a mask into an array.
+     *
+     * @param mask the mask
+     * @return the pixels
+     */
     private static boolean[] bits(TextMask mask) {
         boolean[] bits = new boolean[mask.width() * mask.height()];
         for (int y = 0; y < mask.height(); y++) {
@@ -65,10 +75,10 @@ public class CodePage437Test {
         return bits;
     }
 
+    /** Code 0 is skipped: it is drawn as a space, like code 32. */
     @Test
     public void toCodeIsTheInverseOfToUnicode() {
         for (int code = 1; code < 256; code++) {
-            // code 0 is drawn as a space, like code 32
             assertEquals(code, CodePage437.toCode(CodePage437.toUnicode(code)), "code " + code);
         }
         assertEquals(-1, CodePage437.toCode('\u4e2d'));

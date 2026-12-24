@@ -1,9 +1,13 @@
 package com.juniverse.graphics.examples.columns;
 
-import com.juniverse.graphics.color.BgiColor;
-import com.juniverse.graphics.style.FillPattern;
+import com.juniverse.graphics.enums.BgiColor;
+import com.juniverse.graphics.enums.FillPattern;
 
-import static com.juniverse.graphics.api.Bgi.*;
+import static com.juniverse.graphics.api.Bgi.bar;
+import static com.juniverse.graphics.api.Bgi.fillEllipse;
+import static com.juniverse.graphics.api.Bgi.fillPoly;
+import static com.juniverse.graphics.api.Bgi.setColor;
+import static com.juniverse.graphics.api.Bgi.setFillStyle;
 
 /**
  * Draws the jewels: a filled circle whose BGI color is the jewel kind (1..6), with a
@@ -12,20 +16,37 @@ import static com.juniverse.graphics.api.Bgi.*;
  */
 public final class JewelPainter {
 
+    /** Radius. */
     public static final int RADIUS = 10;
 
+    /** Shape size. */
     private static final int SHAPE_SIZE = 6;
+    /** Ring hole. */
     private static final int RING_HOLE = 3;
 
+    /** Utility class: it is not instantiated. */
     private JewelPainter() {
     }
 
-    /** Draws a jewel of the given kind centered at the point. */
+    /**
+     * Draws a jewel of the given kind centered at the point.
+     *
+     * @param x x coordinate, in pixels
+     * @param y y coordinate, in pixels
+     * @param kind kind of element
+     */
     public static void paint(int x, int y, int kind) {
         paint(x, y, kind, BgiColor.values()[kind]);
     }
 
-    /** Draws a jewel of the given kind in a fixed color (used to make it flash). */
+    /**
+     * Draws a jewel of the given kind in a fixed color (used to make it flash).
+     *
+     * @param x x coordinate, in pixels
+     * @param y y coordinate, in pixels
+     * @param kind kind of element
+     * @param fill the fill
+     */
     public static void paint(int x, int y, int kind, BgiColor fill) {
         setColor(BgiColor.BLACK);
         setFillStyle(FillPattern.SOLID, fill);
@@ -36,14 +57,26 @@ public final class JewelPainter {
         drawShape(x, y, kind, fill);
     }
 
-    /** Erases the jewel at the point with the black background. */
+    /**
+     * Erases the jewel at the point with the black background.
+     *
+     * @param x x coordinate, in pixels
+     * @param y y coordinate, in pixels
+     */
     public static void erase(int x, int y) {
         setColor(BgiColor.BLACK);
         setFillStyle(FillPattern.SOLID, BgiColor.BLACK);
         fillEllipse(x, y, RADIUS, RADIUS);
     }
 
-    /** Draws the shape of the kind with the current color and fill; {@code background} is for the ring's hole. */
+    /**
+     * Draws the shape of the kind with the current color and fill; {@code background} is for the ring's hole.
+     *
+     * @param x x coordinate, in pixels
+     * @param y y coordinate, in pixels
+     * @param kind kind of element
+     * @param background background color
+     */
     private static void drawShape(int x, int y, int kind, BgiColor background) {
         int s = SHAPE_SIZE;
         switch (kind) {

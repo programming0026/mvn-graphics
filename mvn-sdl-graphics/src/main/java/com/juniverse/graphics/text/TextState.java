@@ -1,8 +1,8 @@
 package com.juniverse.graphics.text;
 
-import com.juniverse.graphics.dto.CharScale;
-import com.juniverse.graphics.dto.FontSpec;
-import com.juniverse.graphics.dto.TextSettings;
+import com.juniverse.graphics.dto.CharScaleDto;
+import com.juniverse.graphics.dto.FontSpecDto;
+import com.juniverse.graphics.dto.TextSettingsDto;
 import java.util.Objects;
 
 /**
@@ -10,47 +10,81 @@ import java.util.Objects;
  */
 public final class TextState {
 
-    private TextSettings settings = TextSettings.DEFAULT;
-    private CharScale charScale = CharScale.IDENTITY;
+    /** Settings. */
+    private TextSettingsDto settings = TextSettingsDto.DEFAULT;
+    /** Char scale. */
+    private CharScaleDto charScale = CharScaleDto.IDENTITY;
+    /** User scale active. */
     private boolean userScaleActive;
 
     /** Restores the default values. */
     public void reset() {
-        settings = TextSettings.DEFAULT;
-        charScale = CharScale.IDENTITY;
+        settings = TextSettingsDto.DEFAULT;
+        charScale = CharScaleDto.IDENTITY;
         userScaleActive = false;
     }
 
-    public TextSettings settings() {
+    /**
+     * Sets the tings.
+     *
+     * @return the settings
+     */
+    public TextSettingsDto settings() {
         return settings;
     }
 
-    public void setSettings(TextSettings settings) {
+    /**
+     * Sets the settings.
+     *
+     * @param settings the settings
+     */
+    public void setSettings(TextSettingsDto settings) {
         this.settings = Objects.requireNonNull(settings);
     }
 
-    public CharScale charScale() {
+    /**
+     * Char scale.
+     *
+     * @return the char scale
+     */
+    public CharScaleDto charScale() {
         return charScale;
     }
 
-    public void setCharScale(CharScale charScale) {
+    /**
+     * Sets the char scale.
+     *
+     * @param charScale the char scale
+     */
+    public void setCharScale(CharScaleDto charScale) {
         this.charScale = Objects.requireNonNull(charScale);
     }
 
     /**
      * Whether {@code setusercharsize} was called after the last {@code settextstyle}. As in Turbo C, the
      * scale is then used as the magnification whatever the character size is.
+     *
+     * @return {@code true} if it is
      */
     public boolean isUserScaleActive() {
         return userScaleActive;
     }
 
+    /**
+     * Sets the user scale active.
+     *
+     * @param userScaleActive the user scale active
+     */
     public void setUserScaleActive(boolean userScaleActive) {
         this.userScaleActive = userScaleActive;
     }
 
-    /** Effective font according to the current settings. */
-    public FontSpec fontSpec() {
-        return FontSpec.from(settings, charScale, userScaleActive);
+    /**
+     * Effective font according to the current settings.
+     *
+     * @return the specification
+     */
+    public FontSpecDto fontSpec() {
+        return FontSpecDto.from(settings, charScale, userScaleActive);
     }
 }

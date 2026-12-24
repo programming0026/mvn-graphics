@@ -1,10 +1,29 @@
 package com.juniverse.graphics.examples.functionsamples;
 
-import com.juniverse.graphics.color.BgiColor;
-import com.juniverse.graphics.dto.FillSettings;
-import com.juniverse.graphics.style.FillPattern;
+import com.juniverse.graphics.dto.FillSettingsDto;
+import com.juniverse.graphics.enums.BgiColor;
+import com.juniverse.graphics.enums.FillPattern;
+import com.juniverse.graphics.examples.util.Constants;
+import com.juniverse.graphics.examples.util.FunctionNames;
 
-import static com.juniverse.graphics.api.Bgi.*;
+import static com.juniverse.graphics.api.Bgi.bar3d;
+import static com.juniverse.graphics.api.Bgi.bar;
+import static com.juniverse.graphics.api.Bgi.clearDevice;
+import static com.juniverse.graphics.api.Bgi.getBkColor;
+import static com.juniverse.graphics.api.Bgi.getColor;
+import static com.juniverse.graphics.api.Bgi.getDefaultPalette;
+import static com.juniverse.graphics.api.Bgi.getFillPattern;
+import static com.juniverse.graphics.api.Bgi.getFillSettings;
+import static com.juniverse.graphics.api.Bgi.getMaxColor;
+import static com.juniverse.graphics.api.Bgi.getPalette;
+import static com.juniverse.graphics.api.Bgi.getPaletteSize;
+import static com.juniverse.graphics.api.Bgi.outTextXY;
+import static com.juniverse.graphics.api.Bgi.setAllPalette;
+import static com.juniverse.graphics.api.Bgi.setBkColor;
+import static com.juniverse.graphics.api.Bgi.setColor;
+import static com.juniverse.graphics.api.Bgi.setFillPattern;
+import static com.juniverse.graphics.api.Bgi.setFillStyle;
+import static com.juniverse.graphics.api.Bgi.setPalette;
 
 /**
  * Ports of the SDL_bgi test programs about colors, palette and fill styles: {@code setcolor},
@@ -15,23 +34,27 @@ import static com.juniverse.graphics.api.Bgi.*;
  */
 public final class ColorSamples {
 
+    /** User pattern. */
     private static final int[] USER_PATTERN = {0x00, 0x70, 0x20, 0x27, 0x24, 0x24, 0x07, 0x00};
+    /** Second pattern. */
     private static final int[] SECOND_PATTERN = {0x00, 0x70, 0x20, 0x27, 0x25, 0x27, 0x04, 0x04};
 
+    /** Shows how to use {@code setcolor}. */
     public void setColorSample() {
-        SampleRunner.run("setcolor", s -> {
+        SampleRunner.run(FunctionNames.SETCOLOR, s -> {
             s.centerText();
             for (int color = 1; color <= s.maxColor(); color++) {
                 clearDevice();
                 setColor(color);
-                s.print(s.midX(), s.midY(), "Color: %d", color);
+                s.print(s.midX(), s.midY(), Constants.COLOR_FORMAT, color);
                 s.waitKey();
             }
         });
     }
 
+    /** Shows how to use {@code getcolor}. */
     public void getColorSample() {
-        SampleRunner.run("getcolor", s -> {
+        SampleRunner.run(FunctionNames.GETCOLOR, s -> {
             setColor(s.maxColor());
             s.centerText();
             s.print(s.midX(), s.midY(), "%d is the current drawing color.", getColor());
@@ -39,22 +62,24 @@ public final class ColorSamples {
         });
     }
 
+    /** Shows how to use {@code getmaxcolor}. */
     public void getMaxColorSample() {
-        SampleRunner.run("getmaxcolor", s -> {
+        SampleRunner.run(FunctionNames.GETMAXCOLOR, s -> {
             s.centerText();
             s.print(s.midX(), s.midY(), "This mode supports colors 0..%d", getMaxColor());
             s.waitKey();
         });
     }
 
+    /** Cycles the background color; on a white background the text switches to blue. */
     public void setBkColorSample() {
-        SampleRunner.run("setbkcolor", s -> {
+        SampleRunner.run(FunctionNames.SETBKCOLOR, s -> {
             s.centerText();
             for (int background = 0; background <= s.maxColor(); background++) {
                 setBkColor(background);
                 clearDevice();
                 if (background == BgiColor.WHITE.code()) {
-                    setColor(BgiColor.BLUE);   // white text on white would not be seen
+                    setColor(BgiColor.BLUE);
                 }
                 s.print(s.midX(), s.midY(), "Background color: %d", background);
                 s.waitKey();
@@ -62,8 +87,9 @@ public final class ColorSamples {
         });
     }
 
+    /** Shows how to use {@code getbkcolor}. */
     public void getBkColorSample() {
-        SampleRunner.run("getbkcolor", s -> {
+        SampleRunner.run(FunctionNames.GETBKCOLOR, s -> {
             setColor(s.maxColor());
             s.centerText();
             s.print(s.midX(), s.midY(), "%d is the current background color.", getBkColor());
@@ -71,8 +97,9 @@ public final class ColorSamples {
         });
     }
 
+    /** Shows how to use {@code setfillstyle}. */
     public void setFillStyleSample() {
-        SampleRunner.run("setfillstyle", s -> {
+        SampleRunner.run(FunctionNames.SETFILLSTYLE, s -> {
             for (FillPattern style : SampleScreen.fillPatterns(FillPattern.EMPTY)) {
                 setFillStyle(style, s.maxColor());
                 bar3d(0, 0, s.midX() - 10, s.midY(), 0, false);
@@ -84,9 +111,10 @@ public final class ColorSamples {
         });
     }
 
+    /** Shows how to use {@code getfillsettings}. */
     public void getFillSettingsSample() {
-        SampleRunner.run("getfillsettings", s -> {
-            FillSettings info = getFillSettings();
+        SampleRunner.run(FunctionNames.GETFILLSETTINGS, s -> {
+            FillSettingsDto info = getFillSettings();
             s.centerText();
             s.print(s.midX(), s.midY(), "%s is the fill style.",
                     SampleScreen.FILL_STYLE_NAMES.get(info.pattern().ordinal()));
@@ -95,8 +123,9 @@ public final class ColorSamples {
         });
     }
 
+    /** Shows how to use {@code setfillpattern}. */
     public void setFillPatternSample() {
-        SampleRunner.run("setfillpattern", s -> {
+        SampleRunner.run(FunctionNames.SETFILLPATTERN, s -> {
             setColor(s.maxColor());
             setFillPattern(USER_PATTERN, s.maxColor());
             bar(0, 0, s.maxX(), s.maxY());
@@ -104,14 +133,15 @@ public final class ColorSamples {
         });
     }
 
+    /** Shows how to use {@code getfillpattern}. */
     public void getFillPatternSample() {
-        SampleRunner.run("getfillpattern", s -> {
+        SampleRunner.run(FunctionNames.GETFILLPATTERN, s -> {
             setColor(s.maxColor());
             setFillPattern(SECOND_PATTERN, s.maxColor());
             bar(0, 0, s.maxX(), s.maxY());
             s.waitKey();
 
-            int[] pattern = getFillPattern();   // the current user-defined pattern
+            int[] pattern = getFillPattern();
             pattern[4] = (pattern[4] - 1) & 0xFF;
             pattern[5] = (pattern[5] - 3) & 0xFF;
             pattern[6] = (pattern[6] + 3) & 0xFF;
@@ -122,8 +152,9 @@ public final class ColorSamples {
         });
     }
 
+    /** Shows how to use {@code getdefaultpalette}. */
     public void getDefaultPaletteSample() {
-        SampleRunner.run("getdefaultpalette", s -> {
+        SampleRunner.run(FunctionNames.GETDEFAULTPALETTE, s -> {
             int[] defaults = getDefaultPalette();
             int y = 0;
             for (int i = 0; i < defaults.length; i++, y += 8) {
@@ -134,12 +165,13 @@ public final class ColorSamples {
         });
     }
 
+    /** Shows how to use {@code getpalette}. */
     public void getPaletteSample() {
-        SampleRunner.run("getpalette", s -> {
+        SampleRunner.run(FunctionNames.GETPALETTE, s -> {
             int[] palette = getPalette();
             int height = s.lineHeight();
             int y = 10;
-            s.print(0, y, "The palette has %d modifiable entries.", palette.length);
+            s.print(0, y, Constants.PALETTE_SIZE_FORMAT, palette.length);
             if (palette.length != 0) {
                 y += 2 * height;
                 outTextXY(0, y, "Here are the current values:");
@@ -152,16 +184,18 @@ public final class ColorSamples {
         });
     }
 
+    /** Shows how to use {@code getpalettesize}. */
     public void getPaletteSizeSample() {
-        SampleRunner.run("getpalettesize", s -> {
+        SampleRunner.run(FunctionNames.GETPALETTESIZE, s -> {
             s.centerText();
-            s.print(s.midX(), s.midY(), "The palette has %d modifiable entries.", getPaletteSize());
+            s.print(s.midX(), s.midY(), Constants.PALETTE_SIZE_FORMAT, getPaletteSize());
             s.waitKey();
         });
     }
 
+    /** Shows how to use {@code setpalette}. */
     public void setPaletteSample() {
-        SampleRunner.run("setpalette", s -> {
+        SampleRunner.run(FunctionNames.SETPALETTE, s -> {
             listColors(s, 10);
             s.waitKey();
             for (int color = 1; color <= s.maxColor(); color++) {
@@ -171,8 +205,9 @@ public final class ColorSamples {
         });
     }
 
+    /** Shows how to use {@code setallpalette}. */
     public void setAllPaletteSample() {
-        SampleRunner.run("setallpalette", s -> {
+        SampleRunner.run(FunctionNames.SETALLPALETTE, s -> {
             int[] saved = getPalette();
             listColors(s, 10);
             s.waitKey();
@@ -186,13 +221,18 @@ public final class ColorSamples {
         });
     }
 
-    /** Writes "Color: n" for every color, each one in its own color. */
+    /**
+     * Writes "Color: n" for every color, each one in its own color.
+     *
+     * @param s screen of the sample
+     * @param firstY y coordinate of the first line
+     */
     private static void listColors(SampleScreen s, int firstY) {
         int y = firstY;
         int height = 2 * s.lineHeight();
         for (int color = 1; color <= s.maxColor(); color++) {
             setColor(color);
-            s.print(1, y, "Color: %d", color);
+            s.print(1, y, Constants.COLOR_FORMAT, color);
             y += height;
         }
     }

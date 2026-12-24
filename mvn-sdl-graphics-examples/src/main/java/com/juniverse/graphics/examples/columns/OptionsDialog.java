@@ -1,9 +1,8 @@
 package com.juniverse.graphics.examples.columns;
 
-import com.juniverse.graphics.color.BgiColor;
-import com.juniverse.graphics.examples.dto.GameOptions;
-
-import static com.juniverse.graphics.api.Bgi.*;
+import com.juniverse.graphics.enums.BgiColor;
+import com.juniverse.graphics.examples.dto.GameOptionsDto;
+import com.juniverse.graphics.examples.util.Constants;
 
 /**
  * Options screen ({@code teclas2} and {@code opciones} of the original): difficulty and speed,
@@ -12,22 +11,32 @@ import static com.juniverse.graphics.api.Bgi.*;
  */
 public final class OptionsDialog {
 
+    /** Left. */
     private static final int LEFT = 200;
+    /** Top. */
     private static final int TOP = 150;
+    /** Right. */
     private static final int RIGHT = 420;
+    /** Bottom. */
     private static final int BOTTOM = 300;
+    /** Row y. */
     private static final int[] ROW_Y = {180, 220};
-    private static final String[] ROW_LABELS = {"Difficulty:", "Speed:"};
+    /** Row labels. */
+    private static final String[] ROW_LABELS = {"Difficulty:", Constants.SPEED_LABEL};
+    /** First digit x. */
     private static final int FIRST_DIGIT_X = 320;
+    /** Digit spacing. */
     private static final int DIGIT_SPACING = 20;
+    /** Max value. */
     private static final int MAX_VALUE = 5;
 
     /**
      * Shows the dialog.
      *
      * @return the options chosen, or {@code current} if the player cancelled
+     * @param current current value
      */
-    public GameOptions show(GameOptions current) {
+    public GameOptionsDto show(GameOptionsDto current) {
         int[] values = {current.level(), current.speed()};
         int row = 0;
         while (true) {
@@ -37,8 +46,8 @@ public final class OptionsDialog {
                 return current;
             }
             if (key == Keys.ENTER) {
-                Widgets.click(265, 260, 365, 285, "Back", BgiColor.RED);
-                return new GameOptions(values[0], values[1], current.playerName());
+                Widgets.click(265, 260, 365, 285, Constants.BACK_LABEL, BgiColor.RED);
+                return new GameOptionsDto(values[0], values[1], current.playerName());
             }
             if (key == Keys.UP || key == Keys.DOWN) {
                 row = 1 - row;
@@ -50,8 +59,14 @@ public final class OptionsDialog {
         }
     }
 
+    /**
+     * Draws the dialog with the selected values.
+     *
+     * @param values selected value of each row
+     * @param activeRow row being edited
+     */
     private void draw(int[] values, int activeRow) {
-        Widgets.dialog(LEFT, TOP, RIGHT, BOTTOM, "Options");
+        Widgets.dialog(LEFT, TOP, RIGHT, BOTTOM, Constants.OPTIONS_LABEL);
         for (int row = 0; row < ROW_Y.length; row++) {
             Widgets.text(LEFT + 10, ROW_Y[row], ROW_LABELS[row], row == activeRow ? BgiColor.RED : BgiColor.BLUE, 1);
             for (int value = 1; value <= MAX_VALUE; value++) {
@@ -65,7 +80,7 @@ public final class OptionsDialog {
                 }
             }
         }
-        Widgets.button(265, 260, 365, 285, "Back", BgiColor.RED, false);
+        Widgets.button(265, 260, 365, 285, Constants.BACK_LABEL, BgiColor.RED, false);
         Widgets.selection(267, 262, 363, 283, BgiColor.DARK_GRAY);
     }
 }

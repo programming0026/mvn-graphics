@@ -1,10 +1,7 @@
 package com.juniverse.graphics.raster;
 
-import com.juniverse.graphics.dto.Rect;
-
 import java.util.ArrayDeque;
 import java.util.ArrayList;
-import java.util.BitSet;
 import java.util.Deque;
 import java.util.List;
 
@@ -17,6 +14,7 @@ import java.util.List;
  */
 public final class FloodFillRasterizer {
 
+    /** Utility class: it is not instantiated. */
     private FloodFillRasterizer() {
     }
 
@@ -31,7 +29,7 @@ public final class FloodFillRasterizer {
      * @param sink       receiver of the region's spans
      */
     public static void fill(Canvas canvas, int seedX, int seedY, int borderArgb, SpanSink sink) {
-        Region region = new Region(canvas, borderArgb);
+        FloodRegion region = new FloodRegion(canvas, borderArgb);
         if (!region.isCandidate(seedX, seedY)) {
             return;
         }
@@ -61,7 +59,16 @@ public final class FloodFillRasterizer {
         spans.forEach(span -> sink.accept(span[0], span[1], span[2]));
     }
 
-    private static void queueNeighbors(Region region, int left, int right, int y, Deque<int[]> pending) {
+    /**
+     * Queues the neighbor rows of a filled span.
+     *
+     * @param region the region
+     * @param left left edge, inclusive
+     * @param right right edge, inclusive
+     * @param y y coordinate, in pixels
+     * @param pending the pending
+     */
+    private static void queueNeighbors(FloodRegion region, int left, int right, int y, Deque<int[]> pending) {
         boolean inRun = false;
         for (int x = left; x <= right; x++) {
             boolean candidate = region.isCandidate(x, y);
@@ -72,33 +79,4 @@ public final class FloodFillRasterizer {
         }
     }
 
-    /** Search state: canvas limits and already visited pixels. */
-    private static final class Region {
-        private final Canvas canvas;
-        private final int borderArgb;
-        private final Rect bounds;
-        private final int stride;
-        private final BitSet visited = new BitSet();
-
-        private Region(Canvas canvas, int borderArgb) {
-            this.canvas = canvas;
-            this.borderArgb = borderArgb;
-            this.bounds = canvas.drawableBounds();
-            this.stride = bounds.width();
-        }
-
-        private boolean isCandidate(int x, int y) {
-            return canvas.isDrawable(x, y)
-                    && !visited.get(index(x, y))
-                    && canvas.read(x, y) != borderArgb;
-        }
-
-        private void markVisited(int y, int left, int right) {
-            visited.set(index(left, y), index(right, y) + 1);
-        }
-
-        private int index(int x, int y) {
-            return (y - bounds.top()) * stride + (x - bounds.left());
-        }
-    }
 }

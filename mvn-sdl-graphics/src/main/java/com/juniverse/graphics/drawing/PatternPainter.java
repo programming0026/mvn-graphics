@@ -1,9 +1,9 @@
 package com.juniverse.graphics.drawing;
 
+import com.juniverse.graphics.enums.FillPattern;
+import com.juniverse.graphics.enums.RasterOperation;
 import com.juniverse.graphics.raster.SpanSink;
-import com.juniverse.graphics.style.FillPattern;
 import com.juniverse.graphics.style.PatternMask;
-import com.juniverse.graphics.style.RasterOperation;
 
 /**
  * Paints horizontal spans using the current fill pattern and color.
@@ -13,12 +13,19 @@ import com.juniverse.graphics.style.RasterOperation;
  */
 public final class PatternPainter implements SpanSink {
 
+    /** Context. */
     private final DrawingContext context;
 
+    /**
+     * Creates a new {@code PatternPainter}.
+     *
+     * @param context the context
+     */
     public PatternPainter(DrawingContext context) {
         this.context = context;
     }
 
+    /** {@inheritDoc} */
     @Override
     public void accept(int y, int xStart, int xEnd) {
         DrawingState state = context.state();

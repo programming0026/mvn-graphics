@@ -1,12 +1,20 @@
 package com.juniverse.graphics.examples.columns;
 
-import com.juniverse.graphics.platform.ScalingMode;
+import com.juniverse.graphics.enums.ScalingMode;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import java.util.Random;
 
-import static com.juniverse.graphics.api.Bgi.*;
+import static com.juniverse.graphics.api.Bgi.DETECT;
+import static com.juniverse.graphics.api.Bgi.GR_OK;
+import static com.juniverse.graphics.api.Bgi.VGA;
+import static com.juniverse.graphics.api.Bgi.closeGraph;
+import static com.juniverse.graphics.api.Bgi.graphErrorMsg;
+import static com.juniverse.graphics.api.Bgi.graphResult;
+import static com.juniverse.graphics.api.Bgi.initGraph;
+import static com.juniverse.graphics.api.Bgi.setWindowScaling;
+import static com.juniverse.graphics.api.Bgi.setWindowTitle;
 
 /**
  * Columns, a falling-jewels puzzle: ports {@code COLUMS.CPP}.
@@ -26,11 +34,18 @@ import static com.juniverse.graphics.api.Bgi.*;
  */
 public final class Columns {
 
+    /** Logger of this class. */
     private static final Logger LOG = LoggerFactory.getLogger(Columns.class);
 
+    /** Utility class: it is not instantiated. */
     private Columns() {
     }
 
+    /**
+     * Entry point of the program.
+     *
+     * @param args the args
+     */
     public static void main(String[] args) {
         run(FileColumnsStore.inUserHome(), new Random());
     }

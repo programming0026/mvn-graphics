@@ -1,28 +1,28 @@
-# SDL Graphics: WinBGI para Java 21 con SDL 3
+**English** | [Español](README.es.md)
 
-[Read in English](README.en.md)
+# SDL Graphics: WinBGI for Java 21 with SDL 3
 
-Reescritura en **Java 21** de la biblioteca **WinBGI** (la versión para Windows de
-Borland Graphics Interface, `graphics.h`), usando **SDL 3** a través de los bindings de
-[LWJGL 3.4](https://www.lwjgl.org/).
+A rewrite in **Java 21** of the **WinBGI** library (the Windows version of the
+Borland Graphics Interface, `graphics.h`), using **SDL 3** through the
+[LWJGL 3.4](https://www.lwjgl.org/) bindings.
 
-La idea es que un programa escrito con `graphics.h` se pueda migrar casi línea por línea:
+The idea is that a program written with `graphics.h` can be migrated almost line by line:
 
 ```c
-// C / C++ con Borland BGI / WinBGI
+// C / C++ with Borland BGI / WinBGI
 int gd = DETECT, gm = VGA;
 initgraph(&gd, &gm, "");
 setcolor(YELLOW);
 circle(320, 240, 100);
 setfillstyle(SOLID_FILL, RED);
 floodfill(320, 240, YELLOW);
-outtextxy(10, 10, "Hola");
+outtextxy(10, 10, "Hello");
 getch();
 closegraph();
 ```
 
 ```java
-// Java con SDL Graphics
+// Java with SDL Graphics
 import static com.juniverse.graphics.api.Bgi.*;
 
 int gd = DETECT, gm = VGA;
@@ -31,230 +31,230 @@ setColor(BgiColor.YELLOW);
 circle(320, 240, 100);
 setFillStyle(FillPattern.SOLID, BgiColor.RED);
 floodFill(320, 240, BgiColor.YELLOW);
-outTextXY(10, 10, "Hola");
+outTextXY(10, 10, "Hello");
 getch();
 closeGraph();
 ```
 
 ---
 
-## Requisitos
+## Requirements
 
-| Herramienta | Versión |
-|-------------|---------|
-| JDK         | 21 o superior |
-| Maven       | 3.9 o superior |
-| SDL 3       | No hay que instalarlo: LWJGL incluye los binarios nativos (`SDL3.dll`, `libSDL3.so`, `libSDL3.dylib`) |
+| Tool  | Version |
+|-------|---------|
+| JDK   | 21 or later |
+| Maven | 3.9 or later |
+| SDL 3 | No need to install it: LWJGL includes the native binaries (`SDL3.dll`, `libSDL3.so`, `libSDL3.dylib`) |
 
-El `pom.xml` detecta el sistema operativo (Windows, Linux, macOS x64/arm64) y descarga
-automáticamente los nativos correctos.
+The `pom.xml` detects the operating system (Windows, Linux, macOS x64/arm64) and
+automatically downloads the right natives.
 
-## Compilar e instalar la biblioteca
+## Build and install the library
 
-Este proyecto es una **biblioteca**: no tiene programa principal. Para usarla desde otros
-proyectos, instálela en el repositorio local de Maven:
+This project is a **library**: it has no main program. To use it from other
+projects, install it in the local Maven repository:
 
 ```bash
-mvn clean install          # compila, ejecuta las pruebas e instala en ~/.m2
-mvn install -DskipTests    # instala sin ejecutar las pruebas
+mvn clean install          # builds, runs the tests and installs into ~/.m2
+mvn install -DskipTests    # installs without running the tests
 ```
 
-`mvn package` genera en `target/`:
+`mvn package` generates in `target/`:
 
-| Archivo | Contenido |
-|---------|-----------|
-| `sdl-graphics-1.0-SNAPSHOT.jar` | Las clases de la biblioteca |
-| `sdl-graphics-1.0-SNAPSHOT-sources.jar` | El código fuente (para que el IDE lo muestre al navegar) |
-| `sdl-graphics-1.0-SNAPSHOT-javadoc.jar` | La documentación Javadoc |
-| `sdl-graphics-1.0-SNAPSHOT-tests.jar` | Las clases de prueba, incluida `FakePlatform` (para probar programas sin abrir ventanas) |
+| File | Content |
+|------|---------|
+| `sdl-graphics-2.0.0.jar` | The library classes |
+| `sdl-graphics-2.0.0-sources.jar` | The source code (so the IDE shows it when navigating) |
+| `sdl-graphics-2.0.0-javadoc.jar` | The Javadoc documentation |
+| `sdl-graphics-2.0.0-tests.jar` | The test classes, including `FakePlatform` (to test programs without opening windows) |
 
-## Usar la biblioteca en otro proyecto
+## Using the library in another project
 
-Agregue la dependencia en su `pom.xml`:
+Add the dependency in your `pom.xml`:
 
 ```xml
 <dependency>
     <groupId>com.juniverse.graphics</groupId>
     <artifactId>sdl-graphics</artifactId>
-    <version>1.0-SNAPSHOT</version>
+    <version>2.0.0</version>
 </dependency>
 ```
 
-* Con esa dependencia llegan automáticamente LWJGL, los bindings de SDL3 y los
-  **binarios nativos del sistema operativo actual**. No hace falta declarar LWJGL.
-* Para empaquetar para otro sistema, indíquelo al compilar su proyecto:
-  `-Dlwjgl.natives=natives-linux` (también `natives-windows`, `natives-macos` o
+* That dependency automatically brings LWJGL, the SDL3 bindings and the
+  **native binaries of the current operating system**. There is no need to declare LWJGL.
+* To package for another system, say so when building your project:
+  `-Dlwjgl.natives=natives-linux` (also `natives-windows`, `natives-macos` or
   `natives-macos-arm64`).
-* Para probar su programa sin ventanas, agregue también las clases de prueba:
+* To test your program without windows, also add the test classes:
 
   ```xml
   <dependency>
       <groupId>com.juniverse.graphics</groupId>
       <artifactId>sdl-graphics</artifactId>
-      <version>1.0-SNAPSHOT</version>
+      <version>2.0.0</version>
       <type>test-jar</type>
       <scope>test</scope>
   </dependency>
   ```
 
-  y configure la fachada con `Bgi.configure(new WindowManager(() -> new FakePlatform(), ...))`.
-* El jar declara el nombre de módulo automático `com.juniverse.graphics`.
+  and configure the facade with `Bgi.configure(new WindowManager(() -> new FakePlatform(), ...))`.
+* The jar declares the automatic module name `com.juniverse.graphics`.
 
-> **macOS:** SDL tiene que ejecutarse en el hilo principal. Los programas que usen la
-> biblioteca deben lanzar la JVM con `-XstartOnFirstThread`.
+> **macOS:** SDL has to run on the main thread. Programs that use the
+> library must launch the JVM with `-XstartOnFirstThread`.
 
-Los programas de ejemplo (y el fat jar ejecutable) están en el proyecto hermano
+The example programs (and the executable fat jar) are in the sibling project
 [`mvn-sdl-graphics-examples`](../mvn-sdl-graphics-examples/README.md).
 
-Las pruebas unitarias **no abren ventanas**: usan una plataforma falsa en memoria
-(`FakePlatform`), así que se pueden ejecutar en un servidor de integración continua.
+The unit tests **open no windows**: they use an in-memory fake platform
+(`FakePlatform`), so they can run on a continuous integration server.
 
 ---
 
-## Arquitectura
+## Architecture
 
-### Decisión principal: rasterizado en Java, SDL solo para mostrar
+### Main decision: rasterization in Java, SDL only for display
 
-WinBGI dibujaba con GDI sobre varios *device contexts* en memoria. Esta versión
-hace lo mismo con un **framebuffer propio** (`int[]` ARGB por página) y usa SDL 3
-únicamente para:
+WinBGI drew with GDI on several in-memory *device contexts*. This version
+does the same with its **own framebuffer** (an ARGB `int[]` per page) and uses SDL 3
+only to:
 
-1. crear la ventana,
-2. subir la página visible a una textura y presentarla,
-3. leer los eventos de teclado y mouse.
+1. create the window,
+2. upload the visible page to a texture and present it,
+3. read keyboard and mouse events.
 
-Así se pueden implementar fielmente funciones que en una GPU serían complicadas:
-`getpixel`, `floodfill`, el modo `XOR_PUT`, los patrones de relleno de 8x8,
-`getimage`/`putimage` y las 4 páginas de dibujo.
+This makes it possible to faithfully implement functions that would be complicated on a GPU:
+`getpixel`, `floodfill`, the `XOR_PUT` mode, the 8x8 fill patterns,
+`getimage`/`putimage` and the 4 drawing pages.
 
-### Modelo de hilos
+### Threading model
 
-BGI es una API **bloqueante** (`getch`, `delay`). WinBGI usaba un hilo aparte por
-ventana; aquí **todo ocurre en el hilo del programa**:
+BGI is a **blocking** API (`getch`, `delay`). WinBGI used a separate thread per
+window; here **everything happens on the program's thread**:
 
-* Cada operación de dibujo marca la ventana como modificada y, como máximo unas
-  **60 veces por segundo**, se procesan los eventos y se refresca la pantalla.
-* `delay`, `getch`, `kbhit`, `mouseX`, `isMouseClick`, etc. también procesan
-  los eventos, por lo que la ventana nunca se queda "congelada".
+* Each drawing operation marks the window as modified and, at most about
+  **60 times per second**, events are processed and the screen is refreshed.
+* `delay`, `getch`, `kbhit`, `mouseX`, `isMouseClick`, etc. also process
+  events, so the window never gets "frozen".
 
-Por eso todas las llamadas a la biblioteca deben hacerse desde **un único hilo**.
+That is why all calls to the library must be made from a **single thread**.
 
-### Paquetes
+### Packages
 
 ```
 com.juniverse.graphics
-├── api            Fachada estática Bgi (la API "graphics.h")
-├── driver         Controladores y modos de initGraph (DETECT, VGA, VGAHI, EGAHI, ...)
-├── window         Ventanas, páginas, gestor de ventanas y ciclo de eventos
-├── drawing        Estado gráfico y operaciones de dibujo (líneas, figuras, rellenos)
-├── raster         Framebuffer, lienzo con viewport y algoritmos de rasterizado
-├── text           Fuentes, justificación y rasterizado de texto
-├── image          getImage/putImage y archivos de imagen (BMP, PNG, JPG, GIF)
-├── input          Teclado (getch) y mouse
-├── color          Colores BGI, códigos RGB y paleta
-├── style          Estilos de línea, patrones de relleno y operaciones raster
-├── dto            Records (datos inmutables): Point, Rect, Viewport, LineSettings,
-│                  TextSettings, DisplaySpec, GraphicsMode, InputEvent, ...
-├── exception      Excepciones: PlatformException, NoCurrentWindowException
-└── platform       Puerto hacia el sistema de ventanas
-    └── sdl        Adaptador SDL 3 (LWJGL): la única parte que conoce SDL
+├── api            Static Bgi facade (the "graphics.h" API)
+├── enums          All enums: BgiColor, FillPattern, LineStyle, FontName, ...
+├── driver         initGraph drivers and modes (DETECT, VGA, VGAHI, EGAHI, ...)
+├── window         Windows, pages, window manager and event cycle
+├── drawing        Graphics state and drawing operations (lines, shapes, fills)
+├── raster         Framebuffer, canvas with viewport and rasterization algorithms
+├── text           Fonts, justification and text rasterization
+├── image          getImage/putImage and image files (BMP, PNG, JPG, GIF)
+├── input          Keyboard (getch) and mouse
+├── color          BGI colors, RGB codes and palette
+├── style          Line styles, fill patterns and raster operations
+├── dto            Records (immutable data): PointDto, RectDto, ViewportDto, LineSettingsDto,
+│                  TextSettingsDto, DisplaySpecDto, GraphicsModeDto, InputEvent, ...
+├── exception      Exceptions: PlatformException, NoCurrentWindowException
+└── platform       Port to the window system
+    └── sdl        SDL 3 adapter (LWJGL): the only part that knows SDL
 ```
 
-Convenciones de código:
+Code conventions:
 
-* **Records** en el paquete `dto` y **excepciones** en el paquete `exception`.
-* Cada clase y cada miembro declara su modificador de acceso (`public`, `private` o
-  `protected`); no se usa la visibilidad por defecto del paquete.
-* Los mensajes de log y de excepción, los textos de `graphErrorMsg`, los títulos de
-  ventana y los textos que se muestran en pantalla están en **inglés**; los comentarios y
-  la documentación, en español.
+* **Records** (with the `Dto` suffix) in `dto`, **enums** in `enums` and **exceptions** in `exception`.
+* Each class and each member declares its access modifier (`public`, `private` or
+  `protected`); the default package visibility is not used.
+* Log and exception messages, the `graphErrorMsg` texts, window titles and the texts
+  shown on screen are in **English**; code comments are also in English.
 
-Dependencias entre capas (las flechas indican "depende de"):
+Dependencies between layers (arrows mean "depends on"):
 
 ```
-api ──► window ──► drawing ──► raster ──► style / color      (todas usan dto y exception)
+api ──► window ──► drawing ──► raster ──► style / color      (all use dto and exception)
            │          ▲
            │          ├── text
            │          └── image
            ├──► input
-           └──► platform (interfaces)  ◄── platform.sdl (implementación)
+           └──► platform (interfaces)  ◄── platform.sdl (implementation)
 ```
 
-### Principios SOLID aplicados
+### SOLID principles applied
 
-| Principio | Cómo se aplica |
-|-----------|----------------|
-| **S**: responsabilidad única | Cada clase hace una sola cosa: `LineRasterizer` solo calcula píxeles de una recta, `PatternPainter` solo pinta tramos con un patrón, `KeyboardBuffer` solo gestiona la cola de teclas, `SdlDisplay` solo presenta píxeles. `GraphicsWindow` únicamente compone las piezas. |
-| **O**: abierto/cerrado | Se pueden añadir nuevos backends (`Platform`), motores de fuentes (`GlyphRasterizer`) o formatos de imagen (`ImageFileStore`) sin modificar el núcleo. Los enums (`FillPattern`, `LineStyle`, `RasterOperation`) encapsulan su propio comportamiento. |
-| **L**: sustitución de Liskov | Cualquier implementación de `Canvas`, `Platform`, `Display` o `GlyphRasterizer` es intercambiable; las pruebas sustituyen SDL por `FakePlatform` sin cambiar nada más. |
-| **I**: segregación de interfaces | En lugar de una interfaz gigante, las operaciones se dividen en `LineOperations`, `ShapeOperations`, `FillOperations`, `ScreenOperations`, `TextOperations` e `ImageOperations`. |
-| **D**: inversión de dependencias | El núcleo depende de abstracciones (`Platform`, `Display`, `Canvas`, `GlyphRasterizer`, `ImageFileStore`, `FrameScheduler`, `SurfaceObserver`). Las implementaciones concretas se inyectan desde `Bgi` (raíz de composición) o desde las pruebas. |
+| Principle | How it is applied |
+|-----------|-------------------|
+| **S**: single responsibility | Each class does one thing: `LineRasterizer` only computes the pixels of a line, `PatternPainter` only paints spans with a pattern, `KeyboardBuffer` only manages the key queue, `SdlDisplay` only presents pixels. `GraphicsWindow` only composes the pieces. |
+| **O**: open/closed | New backends (`Platform`), font engines (`GlyphRasterizer`) or image formats (`ImageFileStore`) can be added without modifying the core. The enums (`FillPattern`, `LineStyle`, `RasterOperation`) encapsulate their own behavior. |
+| **L**: Liskov substitution | Any implementation of `Canvas`, `Platform`, `Display` or `GlyphRasterizer` is interchangeable; the tests replace SDL with `FakePlatform` without changing anything else. |
+| **I**: interface segregation | Instead of one giant interface, the operations are split into `LineOperations`, `ShapeOperations`, `FillOperations`, `ScreenOperations`, `TextOperations` and `ImageOperations`. |
+| **D**: dependency inversion | The core depends on abstractions (`Platform`, `Display`, `Canvas`, `GlyphRasterizer`, `ImageFileStore`, `FrameScheduler`, `SurfaceObserver`). Concrete implementations are injected from `Bgi` (composition root) or from the tests. |
 
-### Dos formas de uso
+### Two ways to use it
 
-**1. Fachada estática (estilo BGI clásico):**
+**1. Static facade (classic BGI style):**
 
 ```java
 import static com.juniverse.graphics.api.Bgi.*;
 ```
 
-**2. API orientada a objetos** (útil para varias ventanas o para inyectar dependencias):
+**2. Object-oriented API** (useful for several windows or to inject dependencies):
 
 ```java
 WindowManager manager = Bgi.windowManager();
-int id = manager.openWindow(DisplaySpec.centered(800, 600, "Mi ventana"), WindowOptions.DEFAULT);
+int id = manager.openWindow(DisplaySpecDto.centeredOnScreen(800, 600, "My window"), WindowOptionsDto.DEFAULT);
 GraphicsWindow window = manager.current();
 window.shapes().circle(400, 300, 100);
-window.text().outTextXY(10, 10, "Hola");
+window.text().outTextXY(10, 10, "Hello");
 manager.readKey();
 manager.closeAll();
 ```
 
-También se puede crear un `WindowManager` propio con otra `Platform` y
-registrarlo con `Bgi.configure(...)`.
+You can also create your own `WindowManager` with another `Platform` and
+register it with `Bgi.configure(...)`.
 
 ---
 
-## Equivalencias con `graphics.h`
+## Equivalences with `graphics.h`
 
-### Ventanas y control
+### Windows and control
 
 | WinBGI | Java |
 |--------|------|
-| `int gd = DETECT, gm = VGA; initgraph(&gd, &gm, "")` | `int gd = DETECT, gm = VGA; initGraph(gd, gm, "")` (también `initGraph()`) |
-| `initwindow(w, h, title, left, top, dbflag, closeflag)` | `initWindow(w, h, title, left, top, doubleBuffer, closeFlag)` (también hay sobrecargas más cortas; sin posición, la ventana sale centrada) |
-| `detectgraph(&gd, &gm)` | `detectGraph()` → `GraphicsMode` (siempre VGA / VGAHI) |
+| `int gd = DETECT, gm = VGA; initgraph(&gd, &gm, "")` | `int gd = DETECT, gm = VGA; initGraph(gd, gm, "")` (also `initGraph()`) |
+| `initwindow(w, h, title, left, top, dbflag, closeflag)` | `initWindow(w, h, title, left, top, doubleBuffer, closeFlag)` (there are also shorter overloads; without a position, the window is centered) |
+| `detectgraph(&gd, &gm)` | `detectGraph()` → `GraphicsModeDto` (always VGA / VGAHI) |
 | `getgraphmode()`, `getmaxmode()`, `getmodename(m)` | `getGraphMode()`, `getMaxMode()`, `getModeName(m)` |
 | `getmoderange(gd, &lo, &hi)` | `getModeRange(gd)` → `int[]{lo, hi}` |
-| `setgraphmode(m)`, `restorecrtmode()` | `setGraphMode(m)` (borra y restaura valores por defecto; reutiliza la ventana si la resolución es la misma o la recrea si cambia), `restoreCrtMode()` (no hace nada: no hay modo texto) |
-| `getdrivername()` | `getDriverName()` (por ejemplo `"EGAVGA"`) |
+| `setgraphmode(m)`, `restorecrtmode()` | `setGraphMode(m)` (clears and restores defaults; reuses the window if the resolution is the same or recreates it if it changes), `restoreCrtMode()` (does nothing: there is no text mode) |
+| `getdrivername()` | `getDriverName()` (for example `"EGAVGA"`) |
 | `isresizeevent()`, `clearresizeevent()` | `isResizeEvent()`, `clearResizeEvent()` |
-| *(no existe)* | `setWindowScaling(ScalingMode)`, `getWindowScaling()`: cómo se ajusta el dibujo al maximizar |
+| *(does not exist)* | `setWindowScaling(ScalingMode)`, `getWindowScaling()`: how the drawing adapts when maximized |
 | `closegraph(wid)` | `closeGraph()`, `closeGraph(id)`, `closeGraph(CURRENT_WINDOW)` |
 | `getcurrentwindow()` / `setcurrentwindow(id)` | `getCurrentWindow()` / `setCurrentWindow(id)` |
 | `graphdefaults()`, `graphresult()`, `grapherrormsg(e)` | `graphDefaults()`, `graphResult()`, `graphErrorMsg(e)` |
 | `getmaxx()`, `getmaxy()`, `getwindowwidth()`, `getwindowheight()` | `getMaxX()`, `getMaxY()`, `getWindowWidth()`, `getWindowHeight()` |
-| `getmaxwidth()`, `getmaxheight()` | `getMaxWidth()`, `getMaxHeight()` (tamaño de la pantalla) |
+| `getmaxwidth()`, `getmaxheight()` | `getMaxWidth()`, `getMaxHeight()` (screen size) |
 | `delay(ms)` | `delay(ms)` |
 | `showerrorbox(msg)` | `showErrorBox(msg)` |
 
-### Dibujo
+### Drawing
 
 | WinBGI | Java |
 |--------|------|
 | `putpixel`, `getpixel` | `putPixel`, `getPixel` |
 | `line`, `lineto`, `linerel`, `moveto`, `moverel`, `getx`, `gety` | `line`, `lineTo`, `lineRel`, `moveTo`, `moveRel`, `getX`, `getY` |
 | `rectangle`, `circle`, `arc`, `ellipse` | `rectangle`, `circle`, `arc`, `ellipse` |
-| `drawpoly(n, pts)`, `fillpoly(n, pts)` | `drawPoly(x1, y1, x2, y2, ...)`, `fillPoly(...)` (o con `List<Point>`) |
+| `drawpoly(n, pts)`, `fillpoly(n, pts)` | `drawPoly(x1, y1, x2, y2, ...)`, `fillPoly(...)` (or with `List<PointDto>`) |
 | `bar`, `bar3d`, `fillellipse`, `pieslice`, `sector`, `floodfill` | `bar`, `bar3d`, `fillEllipse`, `pieSlice`, `sector`, `floodFill` |
 | `cleardevice`, `clearviewport` | `clearDevice`, `clearViewport` |
-| `getarccoords(&ac)` | `getArcCoords()` → `ArcCoordinates` |
+| `getarccoords(&ac)` | `getArcCoords()` → `ArcCoordinatesDto` |
 
-### Estilos y colores
+### Styles and colors
 
 | WinBGI | Java |
 |--------|------|
-| `setcolor`, `getcolor`, `setbkcolor`, `getbkcolor` | `setColor`, `getColor`, `setBkColor`, `getBkColor` (aceptan `int` o `BgiColor`) |
+| `setcolor`, `getcolor`, `setbkcolor`, `getbkcolor` | `setColor`, `getColor`, `setBkColor`, `getBkColor` (accept `int` or `BgiColor`) |
 | `COLOR(r, g, b)` | `rgb(r, g, b)` |
 | `RED_VALUE(c)`, `GREEN_VALUE(c)`, `BLUE_VALUE(c)`, `converttorgb(c)` | `redValue(c)`, `greenValue(c)`, `blueValue(c)`, `convertToRgb(c)` |
 | `setlinestyle(style, pattern, thickness)` | `setLineStyle(LineStyle, pattern, thickness)` |
@@ -263,43 +263,40 @@ registrarlo con `Bgi.configure(...)`.
 | `setviewport(l, t, r, b, clip)`, `getviewsettings` | `setViewport(l, t, r, b, clip)`, `getViewSettings()` |
 | `setpalette`, `setrgbpalette`, `getpalette`, `setallpalette` | `setPalette`, `setRgbPalette`, `getPalette`, `setAllPalette` |
 
-### Texto
+### Text
 
 | WinBGI | Java |
 |--------|------|
 | `outtext`, `outtextxy` | `outText`, `outTextXY` |
 | `settextstyle(font, dir, size)` | `setTextStyle(FontName, TextDirection, size)` |
 | `settextjustify(h, v)` | `setTextJustify(HorizontalAlignment, VerticalAlignment)` |
-| `installuserfont(archivo)` | `installUserFont(ruta)` (devuelve el código de fuente) |
-| `settextstyle(codigo, dir, size)` con un código de `installuserfont` | `setTextStyle(int, TextDirection, size)` |
-| `setgraphbufsize(n)` | `setGraphBufSize(n)` (devuelve el tamaño anterior, 4096 al inicio; solo recuerda el valor) |
 | `setusercharsize`, `textwidth`, `textheight`, `gettextsettings` | `setUserCharSize`, `textWidth`, `textHeight`, `getTextSettings` |
-| `bgiout << ...; outstream()` | Use `String.format(...)` o `StringBuilder` con `outText(...)` |
+| `bgiout << ...; outstream()` | Use `String.format(...)` or `StringBuilder` with `outText(...)` |
 
-### Imágenes y páginas
+### Images and pages
 
 | WinBGI | Java |
 |--------|------|
 | `imagesize`, `getimage`, `putimage(x, y, bmp, op)` | `imageSize`, `getImage` → `BgiImage`, `putImage(x, y, image, RasterOperation)` |
 | `readimagefile(file, l, t, r, b)` | `readImageFile(file, l, t, r, b)` (BMP, PNG, JPG, GIF) |
-| `writeimagefile(file, l, t, r, b)` | `writeImageFile(file, l, t, r, b)` (formato según la extensión) |
+| `writeimagefile(file, l, t, r, b)` | `writeImageFile(file, l, t, r, b)` (format according to the extension) |
 | `setactivepage`, `setvisualpage`, `swapbuffers` | `setActivePage`, `setVisualPage`, `swapBuffers` |
 | `getrefreshingbgi`, `setrefreshingbgi`, `refreshallbgi` | `getRefreshingBgi`, `setRefreshingBgi`, `refreshAllBgi` |
 
-### Teclado y mouse
+### Keyboard and mouse
 
 | WinBGI | Java |
 |--------|------|
-| `getch()`, `kbhit()` | `getch()`, `kbhit()`; las teclas extendidas devuelven `0` y luego el código (`ExtendedKey.UP.code()`, ...) |
+| `getch()`, `kbhit()` | `getch()`, `kbhit()`; extended keys return `0` and then the code (`ExtendedKey.UP.code()`, ...) |
 | `mousex()`, `mousey()` | `mouseX()`, `mouseY()` |
 | `ismouseclick(WM_LBUTTONDOWN)` | `isMouseClick(MouseEventKind.LEFT_BUTTON_DOWN)` |
-| `getmouseclick(kind, x, y)` | `getMouseClick(kind)` → `Point` (o `Point.NONE` si no hubo clic) |
+| `getmouseclick(kind, x, y)` | `getMouseClick(kind)` → `PointDto` (or `PointDto.NONE` if there was no click) |
 | `clearmouseclick`, `setmousequeuestatus` | `clearMouseClick`, `setMouseQueueStatus` |
 | `registermousehandler(kind, handler)` | `registerMouseHandler(kind, (x, y) -> { ... })` |
 
-### Constantes
+### Constants
 
-Las constantes de C se convirtieron en enums con nombres descriptivos:
+The C constants became enums with descriptive names:
 
 | WinBGI | Java |
 |--------|------|
@@ -313,15 +310,15 @@ Las constantes de C se convirtieron en enums con nombres descriptivos:
 | `BOTTOM_TEXT`, `VCENTER_TEXT`, `TOP_TEXT` | `VerticalAlignment.BOTTOM`, `CENTER`, `TOP` |
 | `KEY_UP`, `KEY_F1`, ... | `ExtendedKey.UP`, `ExtendedKey.F1`, ... |
 | `NORM_WIDTH`, `THICK_WIDTH`, `USER_CHAR_SIZE` | `Bgi.NORM_WIDTH`, `Bgi.THICK_WIDTH`, `Bgi.USER_CHAR_SIZE` |
-| `DETECT`, `CGA`, `EGA`, `VGA`, `IBM8514`, ... | Iguales: `Bgi.DETECT`, `Bgi.VGA`, ... (enum `GraphicsDriver` para la API orientada a objetos) |
-| `VGALO`, `VGAMED`, `VGAHI`, `EGAHI`, `CGAHI`, ... | Iguales: `Bgi.VGAHI`, `Bgi.EGAHI`, ... |
+| `DETECT`, `CGA`, `EGA`, `VGA`, `IBM8514`, ... | Same: `Bgi.DETECT`, `Bgi.VGA`, ... (`GraphicsDriver` enum for the object-oriented API) |
+| `VGALO`, `VGAMED`, `VGAHI`, `EGAHI`, `CGAHI`, ... | Same: `Bgi.VGAHI`, `Bgi.EGAHI`, ... |
 | `grOk` | `Bgi.GR_OK` |
 
-### Modos gráficos de `initGraph`
+### `initGraph` graphics modes
 
-| Controlador | Modos (resolución) |
-|-------------|--------------------|
-| `DETECT` | Ignora el modo y elige `VGA` / `VGAHI` (640x480) |
+| Driver | Modes (resolution) |
+|--------|--------------------|
+| `DETECT` | Ignores the mode and chooses `VGA` / `VGAHI` (640x480) |
 | `VGA` | `VGALO` 640x200, `VGAMED` 640x350, `VGAHI` 640x480 |
 | `EGA`, `EGA64` | `EGALO` 640x200, `EGAHI` 640x350 |
 | `EGAMONO` | `EGAMONOHI` 640x350 |
@@ -332,123 +329,106 @@ Las constantes de C se convirtieron en enums con nombres descriptivos:
 | `PC3270` | `PC3270HI` 720x350 |
 | `IBM8514` | `IBM8514LO` 640x480, `IBM8514HI` 1024x768 |
 
-Un controlador o modo inválido no abre la ventana y deja el error en `graphResult()`,
-igual que en Borland:
+An invalid driver or mode does not open the window and leaves the error in `graphResult()`,
+just as in Borland:
 
 ```java
 int gd = DETECT, gm = VGA;
 initGraph(gd, gm, "");
 int errorCode = graphResult();
 if (errorCode != GR_OK) {
-    System.err.println("Error gráfico: " + graphErrorMsg(errorCode));
+    System.err.println("Graphics error: " + graphErrorMsg(errorCode));
     System.exit(1);
 }
 ```
 
-## Ventana redimensionable y escalado
+## Resizable window and scaling
 
-La ventana se puede **maximizar, redimensionar o arrastrar**. Lo que ocurre con el dibujo
-depende del modo elegido con `setWindowScaling(...)`:
+The window can be **maximized, resized or dragged**. What happens to the drawing
+depends on the mode chosen with `setWindowScaling(...)`:
 
-| Modo | Al maximizar |
-|------|--------------|
-| `ScalingMode.RESIZE` (**por defecto**) | El **área de dibujo crece** con la ventana: `getMaxX()`/`getMaxY()` pasan a ser el tamaño real de la ventana y no se escala nada (texto nítido; una pelota que rebota llega a los bordes reales). El área visible nunca baja de la resolución inicial. Lo dibujado **nunca se pierde**: si la ventana se reduce o se minimiza, solo se achica la parte visible, y lo que quedó fuera vuelve a verse al maximizarla otra vez. |
-| `ScalingMode.KEEP_ASPECT` | La resolución BGI no cambia; la imagen se amplía **conservando la proporción** y el espacio sobrante se rellena con el color de fondo (`setBkColor`). |
-| `ScalingMode.STRETCH` | La resolución BGI no cambia; la imagen se **estira** hasta cubrir toda la ventana, aunque se deforme. |
-| `ScalingMode.INTEGER` | La resolución BGI no cambia; se amplía solo por factores enteros (x2, x3, ...). Es el modo **más nítido** cuando se escala. |
+| Mode | When maximized |
+|------|----------------|
+| `ScalingMode.RESIZE` (**default**) | The **drawing area grows** with the window: `getMaxX()`/`getMaxY()` become the real size of the window and nothing is scaled (sharp text; a bouncing ball reaches the real edges). The visible area never drops below the initial resolution. What was drawn is **never lost**: if the window shrinks or is minimized, only the visible part shrinks, and what was left outside is visible again when maximizing it once more. |
+| `ScalingMode.KEEP_ASPECT` | The BGI resolution does not change; the image is enlarged **keeping the aspect ratio** and the leftover space is filled with the background color (`setBkColor`). |
+| `ScalingMode.STRETCH` | The BGI resolution does not change; the image is **stretched** to cover the whole window, even if it gets distorted. |
+| `ScalingMode.INTEGER` | The BGI resolution does not change; it is enlarged only by integer factors (x2, x3, ...). It is the **sharpest** mode when scaling. |
 
-* En modo `RESIZE`, un programa que quiera aprovechar el nuevo tamaño debe usar
-  `getMaxX()`/`getMaxY()` y volver a dibujar cuando `isResizeEvent()` sea verdadero (la
-  demostración `DemoGraphics` lo hace con `showUntilKey`). Los programas con coordenadas fijas
-  siguen funcionando: su dibujo queda en la esquina superior izquierda.
-* Cuando hay escalado, al ampliar se usa el píxel más cercano (texto y líneas nítidos) y
-  al reducir interpolación lineal (para que no desaparezcan las líneas de un píxel).
-* Si la resolución pedida no cabe en la pantalla (por ejemplo, `initWindow(3000, 2000)` en
-  un monitor de 1920x1080), la ventana se abre reducida para que se vea completa.
-* Las coordenadas del mouse se convierten siempre a coordenadas BGI. Un clic sobre las
-  bandas negras se ajusta al borde más cercano del área de dibujo.
-* `isResizeEvent()` indica si el usuario cambió el tamaño de la ventana.
+* In `RESIZE` mode, a program that wants to take advantage of the new size must use
+  `getMaxX()`/`getMaxY()` and redraw when `isResizeEvent()` is true (the
+  `DemoGraphics` demonstration does so with `showUntilKey`). Programs with fixed coordinates
+  keep working: their drawing stays in the top-left corner.
+* When there is scaling, enlarging uses the nearest pixel (sharp text and lines) and
+  shrinking uses linear interpolation (so one-pixel lines do not disappear).
+* If the requested resolution does not fit on the screen (for example, `initWindow(3000, 2000)` on
+  a 1920x1080 monitor), the window opens shrunk so that it is fully visible.
+* Mouse coordinates are always converted to BGI coordinates. A click on the black
+  bands is adjusted to the nearest edge of the drawing area.
+* `isResizeEvent()` tells whether the user changed the window size.
 
-> Para que un programa se vea bien en **cualquier** modo gráfico, calcule las coordenadas
-> a partir de `getMaxX()` y `getMaxY()` en lugar de usar números fijos (la demostración
-> `DemoGraphics` lo hace con las funciones `sx()` y `sy()`).
+> For a program to look good in **any** graphics mode, compute the coordinates
+> from `getMaxX()` and `getMaxY()` instead of using fixed numbers (the
+> `DemoGraphics` demonstration does so with the `sx()` and `sy()` functions).
 
 ---
 
-## Diferencias con WinBGI
+## Differences from WinBGI
 
-* **Códigos de color RGB:** se codifican como `0x03RRGGBB` (WinBGI usaba el orden
-  BGR de Windows, `0x03BBGGRR`). Si usa `rgb(r, g, b)` no notará la diferencia.
-* **Fuentes:** la fuente por defecto (`FontName.DEFAULT`) es una fuente de mapa de bits
-  de 8x8 como la de BGI: cada carácter mide `8 * charSize` píxeles. Incluye los 256
-  caracteres de la página de códigos 437 de DOS: ASCII, letras acentuadas (á é ñ ü ç ...),
-  símbolos (☺ ♥ ♪ ► ↑ ...), líneas para cuadros (│ ┤ ╔ ═ ╬ ...), bloques (░ ▒ ▓ █),
-  letras griegas y signos matemáticos (± ≥ ≤ ÷ √ ∞ ...). Las 10 fuentes vectoriales de Borland (TRIPLEX, SMALL, SANS_SERIF, GOTHIC, SCRIPT,
-  SIMPLEX, TRIPLEX_SCRIPT, COMPLEX, EUROPEAN y BOLD) se dibujan con sus trazos originales,
-  tomados de las tablas de [SDL_bgi](https://sourceforge.net/projects/sdl-bgi/) (licencia zlib,
-  convertidas sin cambios a un formato binario compacto, `src/main/resources/fonts/*.fnt`; ver `NOTICE.txt`). Cada trazo se
-  escala con la magnificación de Turbo C (`charSize` 1..10, o `setUserCharSize` con
-  `charSize` 0) y se traza con Bresenham; `textWidth`/`textHeight` devuelven las métricas
-  de SDL_bgi (los descendentes pueden dibujarse por debajo de `textHeight`). Los motores
-  son `StrokeGlyphRasterizer` (trazos) y `BitmapGlyphRasterizer` (8x8); `AwtGlyphRasterizer`
-  queda como alternativa para otras fuentes.
-  `Bgi.installUserFont(ruta)` carga un archivo `.CHR` de Borland (`ChrFontDecoder`) y devuelve su
-  código (11, 12, ... hasta 20 fuentes); se selecciona con `Bgi.setTextStyle(codigo, dir, tamaño)`.
-  Para estas fuentes `charSize` 4 equivale a magnificación 1; el alto nominal es la altura de las mayúsculas más el descendente.
-  Un archivo ausente o inválido lanza `FontLoadException`.
-  `setUserCharSize(multX, divX, multY, divY)` actúa de inmediato sobre el estilo actual, como en Turbo C y
-  SDL_bgi: los factores son la magnificación (en las fuentes vectoriales, 1 es la altura nativa de la tabla,
-  que es la de `charSize` 4) sea cual sea el `charSize`, hasta el siguiente `setTextStyle`. Con `charSize` 0
-  sigue valiendo como antes.
-  Los caracteres que una fuente no puede dibujar (por ejemplo, los de control) se muestran
-  como `?` en lugar de un cuadro vacío.
-* **Caracteres de DOS:** en Turbo C un `char` era un byte de la página de códigos 437, pero
-  en Java un `char` es Unicode. Al portar programas que escriben códigos numéricos (por
-  ejemplo `buffer[0] = 130`), conviértalos con `CodePage437.toUnicode(130)` (devuelve `é`)
-  o `CodePage437.decode(bytes)`. Si solo convierte el número a `char`, los códigos 128..159
-  quedan como caracteres de control invisibles y los demás no coinciden con los de DOS.
-* **`getImage` / `putImage`:** en lugar de un bloque de memoria `void*` se usa el
-  objeto inmutable `BgiImage`.
-* **`refreshBgi(l, t, r, b)`:** refresca la ventana completa (presentar una textura
-  entera es igual de rápido que presentar una región).
-* **`printimage`, `installuserdriver`, `registerbgidriver`:**
-  no se implementaron porque WinBGI tampoco las soportaba o dependen de Windows.
-* **Paleta:** `setPalette`, `setAllPalette` y `setRgbPalette` repintan lo que ya está dibujado en todas las
-  páginas, como la paleta de hardware de EGA/VGA: los píxeles que usaban una entrada cambiada pasan a su
-  color nuevo. Como las páginas guardan colores ya resueltos, se reemplaza el color antiguo de cada entrada
-  cambiada. Si ese color lo comparten dos entradas (por ejemplo, tras ennegrecer varias) no se repinta,
-  porque no se puede distinguir a cuál pertenecía cada píxel.
-* **Errores de E/S** en `readImageFile`/`writeImageFile` lanzan `UncheckedIOException`
-  (y además dejan `graphResult()` en `IO_ERROR`).
-* **Hilos:** todas las llamadas deben hacerse desde el mismo hilo (ver
-  [Modelo de hilos](#modelo-de-hilos)).
+* **RGB color codes:** they are encoded as `0x03RRGGBB` (WinBGI used Windows'
+  BGR order, `0x03BBGGRR`). If you use `rgb(r, g, b)` you will not notice the difference.
+* **Fonts:** the default font (`FontName.DEFAULT`) is an 8x8 bitmap font
+  like BGI's: each character measures `8 * charSize` pixels. It includes all 256
+  characters of DOS code page 437: ASCII, accented letters (á é ñ ü ç ...),
+  symbols (☺ ♥ ♪ ► ↑ ...), box-drawing lines (│ ┤ ╔ ═ ╬ ...), blocks (░ ▒ ▓ █),
+  Greek letters and mathematical signs (± ≥ ≤ ÷ √ ∞ ...). Borland's vector fonts (`.CHR`: TRIPLEX, SANS_SERIF, GOTHIC, ...) are
+  replaced by Java's logical fonts (Serif, SansSerif), rasterized without
+  anti-aliasing; for them `textWidth`/`textHeight` return the real measurements of those fonts.
+  Characters that a font cannot draw (for example, control characters) are shown
+  as `?` instead of an empty box.
+* **DOS characters:** in Turbo C a `char` was a byte of code page 437, but
+  in Java a `char` is Unicode. When porting programs that write numeric codes (for
+  example `buffer[0] = 130`), convert them with `CodePage437.toUnicode(130)` (returns `é`)
+  or `CodePage437.decode(bytes)`. If you just cast the number to `char`, codes 128..159
+  become invisible control characters and the others do not match those of DOS.
+* **`getImage` / `putImage`:** instead of a `void*` memory block, the immutable
+  `BgiImage` object is used.
+* **`refreshBgi(l, t, r, b)`:** refreshes the whole window (presenting a whole
+  texture is just as fast as presenting a region).
+* **`printimage`, `installuserdriver`, `registerbgidriver`, `setgraphbufsize`:**
+  were not implemented because WinBGI did not support them either or they depend on Windows.
+* **I/O errors** in `readImageFile`/`writeImageFile` throw `UncheckedIOException`
+  (and also leave `graphResult()` at `IO_ERROR`).
+* **Threads:** all calls must be made from the same thread (see
+  [Threading model](#threading-model)).
 
-## Ejemplos
+## Examples
 
-Los ejemplos, entre ellos los programas clásicos de Turbo C portados (`BGIDEMO.C`,
-`DISPLAY.C`, `FOURIER.C`, `FIRE.C`, `GRAFICA.C`), están en el proyecto hermano
-[`mvn-sdl-graphics-examples`](../mvn-sdl-graphics-examples/README.md), que usa esta
-biblioteca como dependencia.
+The examples, including the ported classic Turbo C programs (`BGIDEMO.C`,
+`DISPLAY.C`, `FOURIER.C`, `FIRE.C`, `GRAFICA.C`), are in the sibling project
+[`mvn-sdl-graphics-examples`](../mvn-sdl-graphics-examples/README.md), which uses this
+library as a dependency.
 
-## Pruebas
+## Tests
 
 ```bash
 mvn test
 ```
 
-| Clase de prueba | Qué verifica |
-|-----------------|--------------|
-| `RasterizerTest` | Bresenham, relleno de polígonos y elipses, flood fill, viewport y recorte |
-| `PaletteTest` | Conversión de colores BGI/RGB, paleta y operación XOR |
-| `InputTest` | Teclas extendidas, cola de clics y manejadores del mouse |
-| `BitmapFontTest` | Fuente 8x8: tamaño de celda, píxeles de los glifos, escalado, caracteres del español y selección de motor por fuente |
-| `UserFontApiTest` | `installUserFont` y `setTextStyle` con códigos de fuente, errores de archivo y de código |
-| `StrokeFontTest` | Fuentes vectoriales de Borland y `.CHR`: formato binario, decodificador `.CHR`, fuentes de usuario, lectura de las tablas, métricas de `textWidth`/`textHeight` por `charSize`, tamaño de usuario, trazado y enrutado por fuente |
-| `ModeResolverTest` | `DETECT`, resolución de cada modo, errores de controlador/modo y rangos |
-| `GraphicsWindowTest` | Integración de una ventana completa sobre `FakePlatform`: dibujo, XOR, viewport, texto, imágenes, páginas, eventos, refresco, redimensionado y `setGraphMode` |
+| Test class | What it verifies |
+|------------|------------------|
+| `RasterizerTest` | Bresenham, polygon and ellipse fill, flood fill, viewport and clipping |
+| `PaletteTest` | BGI/RGB color conversion, palette and XOR operation |
+| `InputTest` | Extended keys, click queue and mouse handlers |
+| `BitmapFontTest` | 8x8 font: cell size, glyph pixels, scaling, Spanish characters and engine selection by font |
+| `ModeResolverTest` | `DETECT`, resolution of each mode, driver/mode errors and ranges |
+| `GraphicsWindowTest` | Integration of a complete window on `FakePlatform`: drawing, XOR, viewport, text, images, pages, events, refresh, resizing and `setGraphMode` |
 
-## Créditos
+## Credits
 
-Basada en la API de **WinBGIm 6.0** (2004), de Grant Macklem, Gregory Schmelter,
-Alan Schmidt, Ivan Stashak y Michael Main (Universidad de Colorado en Boulder),
-que a su vez reproduce la *Borland Graphics Interface*.
+Based on the API of **WinBGIm 6.0** (2004), by Grant Macklem, Gregory Schmelter,
+Alan Schmidt, Ivan Stashak and Michael Main (University of Colorado at Boulder),
+which in turn reproduces the *Borland Graphics Interface*.
+
+## Author
+
+**Java Universe**

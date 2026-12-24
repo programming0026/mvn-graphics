@@ -1,7 +1,9 @@
 package com.juniverse.graphics.text;
 
-import com.juniverse.graphics.dto.FontSpec;
-import com.juniverse.graphics.dto.GlyphCacheKey;
+import com.juniverse.graphics.dto.FontSpecDto;
+import com.juniverse.graphics.dto.GlyphCacheKeyDto;
+import com.juniverse.graphics.util.Headless;
+import java.awt.Color;
 import java.awt.Font;
 import java.awt.FontMetrics;
 import java.awt.Graphics2D;
@@ -22,30 +24,39 @@ import java.util.Map;
  */
 public final class AwtGlyphRasterizer implements GlyphRasterizer {
 
+    /** Cache size. */
     private static final int CACHE_SIZE = 256;
+    /** Threshold. */
     private static final int THRESHOLD = 128;
     /** Character shown in place of those the font cannot draw. */
     private static final int MISSING_GLYPH = '?';
 
     static {
-        if (System.getProperty("java.awt.headless") == null) {
-            System.setProperty("java.awt.headless", "true");
-        }
+        Headless.enableIfUnset();
     }
 
-    private final Map<GlyphCacheKey, TextMask> cache = new LinkedHashMap<>(CACHE_SIZE, 0.75f, true) {
+    /** Cache. */
+    private final Map<GlyphCacheKeyDto, TextMask> cache = new LinkedHashMap<>(CACHE_SIZE, 0.75f, true) {
         @Override
-        protected boolean removeEldestEntry(Map.Entry<GlyphCacheKey, TextMask> eldest) {
+        protected boolean removeEldestEntry(Map.Entry<GlyphCacheKeyDto, TextMask> eldest) {
             return size() > CACHE_SIZE;
         }
     };
 
+    /** {@inheritDoc} */
     @Override
-    public TextMask render(String text, FontSpec spec) {
-        return cache.computeIfAbsent(new GlyphCacheKey(text, spec), key -> rasterize(key.text(), key.spec()));
+    public TextMask render(String text, FontSpecDto spec) {
+        return cache.computeIfAbsent(new GlyphCacheKeyDto(text, spec), key -> rasterize(key.text(), key.spec()));
     }
 
-    private static TextMask rasterize(String requestedText, FontSpec spec) {
+    /**
+     * Creates the mask of a text.
+     *
+     * @param requestedText the requested text
+     * @param spec specification of the font
+     * @return the mask
+     */
+    private static TextMask rasterize(String requestedText, FontSpecDto spec) {
         Font font = toAwtFont(spec);
         String text = displayableText(requestedText, font);
         BufferedImage probe = new BufferedImage(1, 1, BufferedImage.TYPE_BYTE_GRAY);
@@ -66,7 +77,7 @@ public final class AwtGlyphRasterizer implements GlyphRasterizer {
         graphics.setRenderingHint(RenderingHints.KEY_TEXT_ANTIALIASING, RenderingHints.VALUE_TEXT_ANTIALIAS_OFF);
         graphics.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_OFF);
         graphics.setFont(font);
-        graphics.setColor(java.awt.Color.WHITE);
+        graphics.setColor(Color.WHITE);
         graphics.drawString(text, 0, ascent);
         graphics.dispose();
 
@@ -86,6 +97,10 @@ public final class AwtGlyphRasterizer implements GlyphRasterizer {
      * get when converting DOS codes 128..159 to {@code char}) and those
      * the font does not have. Without this, AWT draws an empty box for each one.
      * It is the same criterion used by {@link BitmapFont}.
+     *
+     * @param text text to draw
+     * @param font font to use
+     * @return the text
      */
     private static String displayableText(String text, Font font) {
         StringBuilder displayable = new StringBuilder(text.length());
@@ -94,7 +109,13 @@ public final class AwtGlyphRasterizer implements GlyphRasterizer {
         return displayable.toString();
     }
 
-    private static Font toAwtFont(FontSpec spec) {
+    /**
+     * Creates the AWT font of a specification.
+     *
+     * @param spec specification of the font
+     * @return the font
+     */
+    private static Font toAwtFont(FontSpecDto spec) {
         Font font = new Font(spec.font().family(), spec.font().style(), 1).deriveFont(spec.pixelSize());
         if (spec.stretchX() != 1.0) {
             font = font.deriveFont(AffineTransform.getScaleInstance(spec.stretchX(), 1.0));

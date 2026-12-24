@@ -1,6 +1,6 @@
 package com.juniverse.graphics.raster;
 
-import com.juniverse.graphics.dto.Point;
+import com.juniverse.graphics.dto.PointDto;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -13,6 +13,7 @@ import java.util.List;
  */
 public final class EllipseRasterizer {
 
+    /** Utility class: it is not instantiated. */
     private EllipseRasterizer() {
     }
 
@@ -29,11 +30,11 @@ public final class EllipseRasterizer {
      */
     public static void traceArc(int centerX, int centerY, int radiusX, int radiusY,
                                 int startAngle, int endAngle, PointSink sink) {
-        List<Point> vertices = arcVertices(centerX, centerY, radiusX, radiusY, startAngle, endAngle);
-        Point previous = vertices.get(0);
+        List<PointDto> vertices = arcVertices(centerX, centerY, radiusX, radiusY, startAngle, endAngle);
+        PointDto previous = vertices.get(0);
         sink.accept(previous.x(), previous.y());
         for (int i = 1; i < vertices.size(); i++) {
-            Point current = vertices.get(i);
+            PointDto current = vertices.get(i);
             LineRasterizer.trace(previous.x(), previous.y(), current.x(), current.y(), sink);
             previous = current;
         }
@@ -41,21 +42,29 @@ public final class EllipseRasterizer {
 
     /**
      * Computes the vertices of the polyline that approximates the arc. The vertex
-     * density depends on the radius so that the result is continuous.
+     * density depends on the radius so that the result is continuous: the angular
+     * step is about one pixel along the outline.
+     *
+     * @param centerX x coordinate of the center
+     * @param centerY y coordinate of the center
+     * @param radiusX horizontal radius
+     * @param radiusY vertical radius
+     * @param startAngle start angle in degrees
+     * @param endAngle end angle in degrees
+     * @return the vertices
      */
-    public static List<Point> arcVertices(int centerX, int centerY, int radiusX, int radiusY,
+    public static List<PointDto> arcVertices(int centerX, int centerY, int radiusX, int radiusY,
                                           int startAngle, int endAngle) {
         double start = startAngle;
         double end = normalizeEnd(startAngle, endAngle);
         int radius = Math.max(1, Math.max(Math.abs(radiusX), Math.abs(radiusY)));
-        // Angular step of approximately one pixel along the outline.
         double stepDegrees = Math.max(0.25, Math.toDegrees(1.0 / radius));
         int steps = Math.max(1, (int) Math.ceil((end - start) / stepDegrees));
 
-        List<Point> vertices = new ArrayList<>(steps + 1);
+        List<PointDto> vertices = new ArrayList<>(steps + 1);
         for (int i = 0; i <= steps; i++) {
             double angle = start + (end - start) * i / steps;
-            Point point = pointAt(centerX, centerY, radiusX, radiusY, angle);
+            PointDto point = pointAt(centerX, centerY, radiusX, radiusY, angle);
             if (vertices.isEmpty() || !vertices.get(vertices.size() - 1).equals(point)) {
                 vertices.add(point);
             }
@@ -63,16 +72,31 @@ public final class EllipseRasterizer {
         return vertices;
     }
 
-    /** Point of the ellipse corresponding to an angle (in degrees). */
-    public static Point pointAt(int centerX, int centerY, int radiusX, int radiusY, double angleDegrees) {
+    /**
+     * Point of the ellipse corresponding to an angle (in degrees).
+     *
+     * @param centerX x coordinate of the center
+     * @param centerY y coordinate of the center
+     * @param radiusX horizontal radius
+     * @param radiusY vertical radius
+     * @param angleDegrees angle in degrees
+     * @return the point
+     */
+    public static PointDto pointAt(int centerX, int centerY, int radiusX, int radiusY, double angleDegrees) {
         double radians = Math.toRadians(angleDegrees);
         int x = centerX + (int) Math.round(radiusX * Math.cos(radians));
         int y = centerY - (int) Math.round(radiusY * Math.sin(radians));
-        return new Point(x, y);
+        return new PointDto(x, y);
     }
 
     /**
      * Generates the horizontal spans that fill a complete ellipse.
+     *
+     * @param centerX x coordinate of the center
+     * @param centerY y coordinate of the center
+     * @param radiusX horizontal radius
+     * @param radiusY vertical radius
+     * @param sink receiver of the generated pixels
      */
     public static void fillEllipse(int centerX, int centerY, int radiusX, int radiusY, SpanSink sink) {
         int rx = Math.abs(radiusX);
@@ -91,6 +115,10 @@ public final class EllipseRasterizer {
     /**
      * Adjusts the end angle so that the sweep is counterclockwise from the
      * start. A sweep of 360° or more is limited to one full turn.
+     *
+     * @param startAngle start angle in degrees
+     * @param endAngle end angle in degrees
+     * @return the adjusted angle
      */
     private static double normalizeEnd(int startAngle, int endAngle) {
         double end = endAngle;

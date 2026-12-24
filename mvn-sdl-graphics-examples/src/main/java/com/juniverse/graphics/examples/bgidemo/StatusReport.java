@@ -1,13 +1,24 @@
 package com.juniverse.graphics.examples.bgidemo;
 
-import com.juniverse.graphics.dto.Viewport;
-import com.juniverse.graphics.dto.FillSettings;
-import com.juniverse.graphics.dto.LineSettings;
-import com.juniverse.graphics.text.HorizontalAlignment;
-import com.juniverse.graphics.dto.TextSettings;
-import com.juniverse.graphics.text.VerticalAlignment;
+import com.juniverse.graphics.dto.FillSettingsDto;
+import com.juniverse.graphics.dto.LineSettingsDto;
+import com.juniverse.graphics.dto.TextSettingsDto;
+import com.juniverse.graphics.dto.ViewportDto;
+import com.juniverse.graphics.enums.HorizontalAlignment;
+import com.juniverse.graphics.enums.VerticalAlignment;
 
-import static com.juniverse.graphics.api.Bgi.*;
+import static com.juniverse.graphics.api.Bgi.getColor;
+import static com.juniverse.graphics.api.Bgi.getDriverName;
+import static com.juniverse.graphics.api.Bgi.getFillSettings;
+import static com.juniverse.graphics.api.Bgi.getLineSettings;
+import static com.juniverse.graphics.api.Bgi.getMaxX;
+import static com.juniverse.graphics.api.Bgi.getMaxY;
+import static com.juniverse.graphics.api.Bgi.getModeName;
+import static com.juniverse.graphics.api.Bgi.getTextSettings;
+import static com.juniverse.graphics.api.Bgi.getViewSettings;
+import static com.juniverse.graphics.api.Bgi.getX;
+import static com.juniverse.graphics.api.Bgi.getY;
+import static com.juniverse.graphics.api.Bgi.setTextJustify;
 
 /**
  * Report of the configuration after starting the graphics mode
@@ -15,17 +26,24 @@ import static com.juniverse.graphics.api.Bgi.*;
  */
 public final class StatusReport {
 
+    /** Frame. */
     private final DemoFrame frame;
 
+    /**
+     * Creates a new {@code StatusReport}.
+     *
+     * @param frame shared frame of the demonstration
+     */
     public StatusReport(DemoFrame frame) {
         this.frame = frame;
     }
 
+    /** Shows the report of the current graphics settings. */
     public void run() {
-        Viewport view = getViewSettings();
-        LineSettings line = getLineSettings();
-        FillSettings fill = getFillSettings();
-        TextSettings text = getTextSettings();
+        ViewportDto view = getViewSettings();
+        LineSettingsDto line = getLineSettings();
+        FillSettingsDto fill = getFillSettings();
+        TextSettingsDto text = getTextSettings();
 
         int x = 10;
         int y = 4;
@@ -49,7 +67,8 @@ public final class StatusReport {
         y = frame.print(x, y, "Current fill style : %s", DemoFrame.FILL_STYLE_NAMES.get(fill.pattern().ordinal()));
         y = frame.print(x, y, "Current fill color : %d", fill.color());
         y = frame.print(x, y, "Current font       : %s", DemoFrame.FONT_NAMES.get(text.font().ordinal()));
-        y = frame.print(x, y, "Text direction     : %s", DemoFrame.TEXT_DIRECTION_NAMES.get(text.direction().ordinal()));
+        y = frame.print(x, y, "Text direction     : %s",
+                DemoFrame.TEXT_DIRECTION_NAMES.get(text.direction().ordinal()));
         y = frame.print(x, y, "Character size     : %d", text.charSize());
         y = frame.print(x, y, "Horizontal justify : %s",
                 DemoFrame.HORIZONTAL_JUSTIFY_NAMES.get(text.horizontal().ordinal()));

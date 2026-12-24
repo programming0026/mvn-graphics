@@ -1,6 +1,6 @@
 package com.juniverse.graphics.examples.columns;
 
-import com.juniverse.graphics.examples.dto.GameOptions;
+import com.juniverse.graphics.examples.dto.GameOptionsDto;
 
 /**
  * Score, level and speed of a game.
@@ -11,22 +11,39 @@ import com.juniverse.graphics.examples.dto.GameOptions;
  */
 public final class GameSession {
 
+    /** Max level. */
     public static final int MAX_LEVEL = 5;
+    /** Max speed. */
     public static final int MAX_SPEED = 5;
 
+    /** Fall interval milliseconds. */
     private static final int[] FALL_INTERVAL_MILLIS = {500, 400, 300, 200, 100};
+    /** Points per jewel. */
     private static final int POINTS_PER_JEWEL = 5;
+    /** Points per level. */
     private static final int POINTS_PER_LEVEL = 1000;
+    /** Speed up milliseconds. */
     private static final int SPEED_UP_MILLIS = 10;
+    /** Min interval milliseconds. */
     private static final int MIN_INTERVAL_MILLIS = 20;
 
+    /** Level. */
     private int level;
+    /** Speed. */
     private int speed;
+    /** Points. */
     private int points;
+    /** Next level points. */
     private int nextLevelPoints = POINTS_PER_LEVEL;
+    /** Fall interval milliseconds. */
     private int fallIntervalMillis;
 
-    public GameSession(GameOptions options) {
+    /**
+     * Creates a new {@code GameSession}.
+     *
+     * @param options options to apply
+     */
+    public GameSession(GameOptionsDto options) {
         this.level = options.level();
         this.speed = options.speed();
         this.fallIntervalMillis = FALL_INTERVAL_MILLIS[speed - 1];
@@ -50,19 +67,38 @@ public final class GameSession {
         return true;
     }
 
+    /**
+     * Level.
+     *
+     * @return the level
+     */
     public int level() {
         return level;
     }
 
+    /**
+     * Speed.
+     *
+     * @return the speed
+     */
     public int speed() {
         return speed;
     }
 
+    /**
+     * Points.
+     *
+     * @return the points
+     */
     public int points() {
         return points;
     }
 
-    /** Milliseconds the piece takes to fall one row. */
+    /**
+     * Milliseconds the piece takes to fall one row.
+     *
+     * @return the time in milliseconds
+     */
     public int fallIntervalMillis() {
         return fallIntervalMillis;
     }

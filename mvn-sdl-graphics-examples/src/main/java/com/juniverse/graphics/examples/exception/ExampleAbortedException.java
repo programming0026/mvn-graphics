@@ -1,5 +1,7 @@
 package com.juniverse.graphics.examples.exception;
 
+import com.juniverse.graphics.examples.Main;
+
 /**
  * Indicates that an example ended early: the user pressed ESC or
  * the graphics mode could not be started.
@@ -10,6 +12,11 @@ package com.juniverse.graphics.examples.exception;
  */
 public class ExampleAbortedException extends RuntimeException {
 
+    /**
+     * Creates a new {@code ExampleAbortedException}.
+     *
+     * @param message message to show
+     */
     public ExampleAbortedException(String message) {
         super(message);
     }

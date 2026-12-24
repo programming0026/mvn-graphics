@@ -1,16 +1,16 @@
 package com.juniverse.graphics.examples.screenshot;
 
-import com.juniverse.graphics.dto.DisplaySpec;
+import com.juniverse.graphics.dto.DisplaySpecDto;
 import com.juniverse.graphics.dto.InputEvent;
-import com.juniverse.graphics.dto.ScreenSize;
-import com.juniverse.graphics.dto.Size;
-import com.juniverse.graphics.examples.screenshot.dto.ScreenshotStep;
+import com.juniverse.graphics.dto.KeyTypedDto;
+import com.juniverse.graphics.dto.ScreenSizeDto;
+import com.juniverse.graphics.dto.SizeDto;
+import com.juniverse.graphics.examples.screenshot.dto.ScreenshotStepDto;
 import com.juniverse.graphics.platform.Display;
 import com.juniverse.graphics.platform.Platform;
-import com.juniverse.graphics.platform.ScalingMode;
 import com.juniverse.graphics.raster.FrameBuffer;
+import com.juniverse.graphics.window.WindowManager;
 
-import javax.imageio.ImageIO;
 import java.awt.image.BufferedImage;
 import java.io.IOException;
 import java.io.UncheckedIOException;
@@ -21,6 +21,7 @@ import java.util.Deque;
 import java.util.List;
 import java.util.function.Consumer;
 import java.util.function.LongSupplier;
+import javax.imageio.ImageIO;
 
 /**
  * Windowless platform that follows a screenshot script: saves as PNG the
@@ -46,19 +47,35 @@ public final class ScreenshotPlatform implements Platform {
     /** Polls without pending steps after which ESC is sent so the test does not hang. */
     private static final int STALL_POLLS = 2_000;
 
+    /** Key code of Escape. */
     private static final int ESC = 27;
 
+    /** Output directory. */
     private final Path outputDirectory;
-    private final Deque<ScreenshotStep> steps = new ArrayDeque<>();
+    /** Steps. */
+    private final Deque<ScreenshotStepDto> steps = new ArrayDeque<>();
+    /** Time in nanoseconds. */
     private long nanos;
+    /** Polls since step. */
     private int pollsSinceStep;
+    /** Polls since present. */
     private int pollsSincePresent;
+    /** Last display identifier. */
     private int lastDisplayId;
+    /** Display count. */
     private int displayCount;
+    /** Last page. */
     private FrameBuffer lastPage;
-    private Size lastArea;
+    /** Last area. */
+    private SizeDto lastArea;
 
-    public ScreenshotPlatform(Path outputDirectory, List<ScreenshotStep> script) {
+    /**
+     * Creates a new {@code ScreenshotPlatform}.
+     *
+     * @param outputDirectory the output directory
+     * @param script the script
+     */
+    public ScreenshotPlatform(Path outputDirectory, List<ScreenshotStepDto> script) {
         this.outputDirectory = outputDirectory;
         this.steps.addAll(script);
     }
@@ -69,27 +86,29 @@ public final class ScreenshotPlatform implements Platform {
     }
 
     /** Script steps that have not been executed yet. */
-    public List<ScreenshotStep> pendingSteps() {
+    public List<ScreenshotStepDto> pendingSteps() {
         return List.copyOf(steps);
     }
 
+    /** {@inheritDoc} */
     @Override
-    public Display openDisplay(DisplaySpec spec) {
+    public Display openDisplay(DisplaySpecDto spec) {
         displayCount++;
         lastDisplayId = displayCount;
-        return new CaptureDisplay(displayCount, new Size(spec.width(), spec.height()));
+        return new CaptureDisplay(displayCount, new SizeDto(spec.width(), spec.height()), this::remember);
     }
 
+    /** {@inheritDoc} */
     @Override
     public void pollEvents(Consumer<InputEvent> consumer) {
         nanos += POLL_STEP_NANOS;
         pollsSinceStep++;
         pollsSincePresent++;
-        ScreenshotStep step = steps.peek();
+        ScreenshotStepDto step = steps.peek();
         if (step == null) {
             if (pollsSinceStep >= STALL_POLLS) {
                 pollsSinceStep = 0;
-                consumer.accept(new InputEvent.KeyTyped(lastDisplayId, ESC));
+                consumer.accept(new KeyTypedDto(lastDisplayId, ESC));
             }
             return;
         }
@@ -103,16 +122,27 @@ public final class ScreenshotPlatform implements Platform {
             save(step.fileName());
         }
         for (int key : step.keys()) {
-            consumer.accept(new InputEvent.KeyTyped(lastDisplayId, key));
+            consumer.accept(new KeyTypedDto(lastDisplayId, key));
         }
     }
 
-    private boolean isReady(ScreenshotStep step) {
+    /**
+     * Tells whether a step can be executed.
+     *
+     * @param step the step
+     * @return {@code true} if it is ready
+     */
+    private boolean isReady(ScreenshotStepDto step) {
         boolean idle = pollsSincePresent >= IDLE_POLLS;
         boolean limitReached = step.pollLimit() > 0 && pollsSinceStep >= step.pollLimit();
         return lastPage != null && (idle || limitReached);
     }
 
+    /**
+     * Saves the last page as an image file.
+     *
+     * @param fileName name of the file
+     */
     private void save(String fileName) {
         int width = lastArea.width();
         int height = lastArea.height();
@@ -130,61 +160,31 @@ public final class ScreenshotPlatform implements Platform {
         }
     }
 
+    /** {@inheritDoc} */
     @Override
-    public ScreenSize screenSize() {
-        return new ScreenSize(1920, 1080);
+    public ScreenSizeDto screenSize() {
+        return new ScreenSizeDto(1920, 1080);
     }
 
+    /** Does nothing: without windows, errors go to the example log. */
     @Override
     public void showErrorMessage(String title, String message) {
-        // Without windows: errors go to the example log.
     }
 
+    /** Does nothing: there are no native resources to release. */
     @Override
     public void close() {
-        // There are no native resources to release.
     }
 
-    /** Fake window that remembers the last presented page. */
-    private final class CaptureDisplay implements Display {
-        private final int id;
-        private final Size outputSize;
-
-        private CaptureDisplay(int id, Size outputSize) {
-            this.id = id;
-            this.outputSize = outputSize;
-        }
-
-        @Override
-        public int id() {
-            return id;
-        }
-
-        @Override
-        public void present(FrameBuffer page, Size area, int borderArgb) {
-            lastPage = page;
-            lastArea = area;
-            pollsSincePresent = 0;
-        }
-
-        @Override
-        public Size outputSize() {
-            return outputSize;
-        }
-
-        @Override
-        public void setScalingMode(ScalingMode mode) {
-            // The capture size is always that of the logical page.
-        }
-
-        @Override
-        public void setTitle(String title) {
-            // Captures do not include the title.
-        }
-
-        @Override
-        public void close() {
-            // Nothing to release.
-        }
+    /**
+     * Keeps the page that was presented last.
+     *
+     * @param page page number
+     * @param area the area
+     */
+    private void remember(FrameBuffer page, SizeDto area) {
+        lastPage = page;
+        lastArea = area;
+        pollsSincePresent = 0;
     }
 }

@@ -1,15 +1,27 @@
 package com.juniverse.graphics.examples.firedemo;
 
+import com.juniverse.graphics.enums.RasterOperation;
+import com.juniverse.graphics.enums.ScalingMode;
 import com.juniverse.graphics.image.BgiImage;
-import com.juniverse.graphics.platform.ScalingMode;
-import com.juniverse.graphics.style.RasterOperation;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import java.util.Arrays;
 import java.util.Random;
 
-import static com.juniverse.graphics.api.Bgi.*;
+import static com.juniverse.graphics.api.Bgi.DETECT;
+import static com.juniverse.graphics.api.Bgi.GR_OK;
+import static com.juniverse.graphics.api.Bgi.closeGraph;
+import static com.juniverse.graphics.api.Bgi.delay;
+import static com.juniverse.graphics.api.Bgi.getMaxX;
+import static com.juniverse.graphics.api.Bgi.getMaxY;
+import static com.juniverse.graphics.api.Bgi.getch;
+import static com.juniverse.graphics.api.Bgi.graphResult;
+import static com.juniverse.graphics.api.Bgi.initGraph;
+import static com.juniverse.graphics.api.Bgi.kbhit;
+import static com.juniverse.graphics.api.Bgi.putImage;
+import static com.juniverse.graphics.api.Bgi.setWindowScaling;
+import static com.juniverse.graphics.api.Bgi.setWindowTitle;
 
 /**
  * Fire simulation.
@@ -25,13 +37,21 @@ import static com.juniverse.graphics.api.Bgi.*;
  */
 public final class FireEffect {
 
+    /** Logger of this class. */
     private static final Logger LOG = LoggerFactory.getLogger(FireEffect.class);
 
+    /** Frame delay milliseconds. */
     private static final int FRAME_DELAY_MILLIS = 20;
 
+    /** Utility class: it is not instantiated. */
     private FireEffect() {
     }
 
+    /**
+     * Entry point of the program.
+     *
+     * @param args the args
+     */
     public static void main(String[] args) {
         initGraph(DETECT, 0, "");
         if (graphResult() != GR_OK) {
@@ -61,6 +81,8 @@ public final class FireEffect {
      * yellow → white. VGA palette values have 6 bits (0..63)
      * and are converted to 8 bits. The entries the original did not program
      * (129..255) are left white.
+     *
+     * @return the 256 ARGB colors
      */
     private static int[] buildPalette() {
         int[] palette = new int[256];
@@ -75,83 +97,16 @@ public final class FireEffect {
         return palette;
     }
 
-    /** Converts a VGA color of 6 bits per channel to an opaque ARGB pixel. */
+    /**
+     * Converts a VGA color of 6 bits per channel to an opaque ARGB pixel.
+     *
+     * @param red red component
+     * @param green green component
+     * @param blue blue component
+     * @return the opaque ARGB pixel
+     */
     private static int vgaColor(int red, int green, int blue) {
         return 0xFF000000 | (red * 255 / 63) << 16 | (green * 255 / 63) << 8 | (blue * 255 / 63);
     }
 
-    /**
-     * Fire simulation: equivalent to the video memory of mode 13h,
-     * where each byte is a palette index ("heat").
-     */
-    public static final class FireSimulation {
-
-        public static final int WIDTH = 640;
-        public static final int HEIGHT = 480;
-
-        /** First row that is recomputed (the ones above stay black). */
-        private static final int FIRST_ROW = 60;
-        /** Hidden row (off screen) where the sparks are born. */
-        private static final int SOURCE_ROW = HEIGHT;
-        private static final int SPARK_HEAT = 160;
-
-        private static final int LEFT_MARGIN = 2;
-        private static final int STRIDE = WIDTH + 6;
-        private static final int ROWS = HEIGHT + 4;
-
-        private final int[] heat = new int[STRIDE * ROWS];
-        private final Random random;
-
-        public FireSimulation(Random random) {
-            this.random = random;
-        }
-
-        /**
-         * Advances one frame, with the same algorithm as the original: each
-         * 2x2 block takes the average of its neighbors below minus 1, so
-         * that the heat rises and cools; in the hidden bottom row
-         * sparks appear at random.
-         */
-        public void step() {
-            for (int x = 0; x <= WIDTH; x += 2) {
-                int y = FIRST_ROW;
-                do {
-                    int c = (heat(x, y) + heat(x + 2, y) + heat(x - 2, y) + heat(x + 2, y + 2)) / 4;
-                    if (c != 0) {
-                        c--;
-                    }
-                    setBlock(x, y - 2, c);
-                    y += 2;
-                } while (y < SOURCE_ROW + 2);
-                setHeat(x, SOURCE_ROW, random.nextInt(2) * SPARK_HEAT);
-            }
-        }
-
-        /** Converts the visible heat (320x200) into an image using the palette. */
-        public BgiImage render(int[] palette) {
-            int[] pixels = new int[WIDTH * HEIGHT];
-            for (int y = 0; y < HEIGHT; y++) {
-                for (int x = 0; x < WIDTH; x++) {
-                    pixels[y * WIDTH + x] = palette[Math.min(heat(x, y), palette.length - 1)];
-                }
-            }
-            return new BgiImage(WIDTH, HEIGHT, pixels);
-        }
-
-        /** Writes a 2x2 block (equivalent to the two poke() calls of the original). */
-        private void setBlock(int x, int y, int value) {
-            setHeat(x, y, value);
-            setHeat(x + 1, y, value);
-            setHeat(x, y + 1, value);
-            setHeat(x + 1, y + 1, value);
-        }
-
-        private int heat(int x, int y) {
-            return heat[y * STRIDE + x + LEFT_MARGIN];
-        }
-
-        private void setHeat(int x, int y, int value) {
-            heat[y * STRIDE + x + LEFT_MARGIN] = value;
-        }
-    }
 }

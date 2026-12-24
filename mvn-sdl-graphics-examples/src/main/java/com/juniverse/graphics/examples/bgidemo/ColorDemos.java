@@ -1,22 +1,37 @@
 package com.juniverse.graphics.examples.bgidemo;
 
-import com.juniverse.graphics.color.BgiColor;
-import com.juniverse.graphics.dto.Viewport;
-import com.juniverse.graphics.examples.dto.PaletteBox;
-import com.juniverse.graphics.style.FillPattern;
+import com.juniverse.graphics.dto.ViewportDto;
+import com.juniverse.graphics.enums.BgiColor;
+import com.juniverse.graphics.enums.FillPattern;
+import com.juniverse.graphics.examples.dto.PaletteBoxDto;
 
+import com.juniverse.graphics.examples.util.Constants;
 import java.util.ArrayList;
 import java.util.List;
 
-import static com.juniverse.graphics.api.Bgi.*;
+import static com.juniverse.graphics.api.Bgi.bar;
+import static com.juniverse.graphics.api.Bgi.getViewSettings;
+import static com.juniverse.graphics.api.Bgi.kbhit;
+import static com.juniverse.graphics.api.Bgi.outTextXY;
+import static com.juniverse.graphics.api.Bgi.rectangle;
+import static com.juniverse.graphics.api.Bgi.setAllPalette;
+import static com.juniverse.graphics.api.Bgi.setColor;
+import static com.juniverse.graphics.api.Bgi.setFillStyle;
+import static com.juniverse.graphics.api.Bgi.setRgbPalette;
 
 /**
  * Color demonstrations: {@code ColorDemo} and {@code PaletteDemo}.
  */
 public final class ColorDemos {
 
+    /** Frame. */
     private final DemoFrame frame;
 
+    /**
+     * Creates a new {@code ColorDemos}.
+     *
+     * @param frame shared frame of the demonstration
+     */
     public ColorDemos(DemoFrame frame) {
         this.frame = frame;
     }
@@ -26,7 +41,7 @@ public final class ColorDemos {
         frame.mainWindow("Color Demonstration");
 
         int color = 1;
-        Viewport vp = getViewSettings();
+        ViewportDto vp = getViewSettings();
         int width = 2 * ((vp.right() + 1) / 16);
         int height = 2 * ((vp.bottom() - 10) / 10);
         int x = width / 2;
@@ -63,19 +78,19 @@ public final class ColorDemos {
      */
     public void paletteDemo() {
         frame.mainWindow("Palette Demonstration");
-        frame.statusLine("Press any key to continue, ESC to Abort");
+        frame.statusLine(Constants.CONTINUE_OR_ABORT_HINT);
 
-        Viewport vp = getViewSettings();
+        ViewportDto vp = getViewSettings();
         int width = (vp.right() - vp.left()) / 15;
         int height = (vp.bottom() - vp.top()) / 10;
-        List<PaletteBox> boxes = new ArrayList<>();
+        List<PaletteBoxDto> boxes = new ArrayList<>();
 
         int x = 0;
         int y = 0;
         int color = 1;
         for (int row = 0; row < 10; row++) {
             for (int column = 0; column < 15; column++) {
-                PaletteBox box = new PaletteBox(x, y, x + width, y + height, color++);
+                PaletteBoxDto box = new PaletteBoxDto(x, y, x + width, y + height, color++);
                 paint(box);
                 boxes.add(box);
                 x += width + 1;
@@ -99,6 +114,9 @@ public final class ColorDemos {
     /**
      * Converts an EGA hardware color (6 bits: rgbRGB) to 8-bit RGB,
      * which is what {@code setpalette} received in the original.
+     *
+     * @param ega EGA hardware color of 6 bits
+     * @return the red, green and blue components
      */
     private static int[] egaToRgb(int ega) {
         int code = ega & 0x3F;
@@ -108,8 +126,12 @@ public final class ColorDemos {
         return new int[]{red * 85, green * 85, blue * 85};
     }
 
-    /** Paints a PaletteDemo box with its color from the current palette. */
-    private static void paint(PaletteBox box) {
+    /**
+     * Paints a PaletteDemo box with its color from the current palette.
+     *
+     * @param box box to paint
+     */
+    private static void paint(PaletteBoxDto box) {
         setFillStyle(FillPattern.SOLID, box.color());
         bar(box.left(), box.top(), box.right(), box.bottom());
     }

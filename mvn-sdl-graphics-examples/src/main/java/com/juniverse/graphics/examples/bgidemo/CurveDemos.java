@@ -1,15 +1,26 @@
 package com.juniverse.graphics.examples.bgidemo;
 
-import com.juniverse.graphics.color.BgiColor;
-import com.juniverse.graphics.dto.ArcCoordinates;
-import com.juniverse.graphics.dto.Viewport;
-import com.juniverse.graphics.style.FillPattern;
-import com.juniverse.graphics.text.FontName;
-import com.juniverse.graphics.text.HorizontalAlignment;
-import com.juniverse.graphics.text.TextDirection;
-import com.juniverse.graphics.text.VerticalAlignment;
+import com.juniverse.graphics.dto.ArcCoordinatesDto;
+import com.juniverse.graphics.dto.ViewportDto;
+import com.juniverse.graphics.enums.BgiColor;
+import com.juniverse.graphics.enums.FillPattern;
+import com.juniverse.graphics.enums.FontName;
+import com.juniverse.graphics.enums.HorizontalAlignment;
+import com.juniverse.graphics.enums.TextDirection;
+import com.juniverse.graphics.enums.VerticalAlignment;
+import com.juniverse.graphics.examples.util.Constants;
 
-import static com.juniverse.graphics.api.Bgi.*;
+import static com.juniverse.graphics.api.Bgi.arc;
+import static com.juniverse.graphics.api.Bgi.circle;
+import static com.juniverse.graphics.api.Bgi.getArcCoords;
+import static com.juniverse.graphics.api.Bgi.getViewSettings;
+import static com.juniverse.graphics.api.Bgi.kbhit;
+import static com.juniverse.graphics.api.Bgi.line;
+import static com.juniverse.graphics.api.Bgi.outTextXY;
+import static com.juniverse.graphics.api.Bgi.pieSlice;
+import static com.juniverse.graphics.api.Bgi.setColor;
+import static com.juniverse.graphics.api.Bgi.setFillStyle;
+import static com.juniverse.graphics.api.Bgi.setTextJustify;
 
 /**
  * Curve demonstrations: {@code ArcDemo}, {@code CircleDemo} and
@@ -17,8 +28,14 @@ import static com.juniverse.graphics.api.Bgi.*;
  */
 public final class CurveDemos {
 
+    /** Frame. */
     private final DemoFrame frame;
 
+    /**
+     * Creates a new {@code CurveDemos}.
+     *
+     * @param frame shared frame of the demonstration
+     */
     public CurveDemos(DemoFrame frame) {
         this.frame = frame;
     }
@@ -26,14 +43,14 @@ public final class CurveDemos {
     /** Random arcs joined to their center until a key is pressed (ArcDemo). */
     public void arcDemo() {
         frame.mainWindow("Arc Demonstration");
-        frame.statusLine("ESC Aborts - Press a Key to stop");
+        frame.statusLine(Constants.STOP_ANIMATION_HINT);
 
         int maxRadius = frame.maxY() / 10;
         while (!kbhit()) {
             setColor(frame.random(frame.maxColors() - 1) + 1);
             int endAngle = frame.random(358) + 1;
             arc(frame.random(frame.maxX()), frame.random(frame.maxY()), frame.random(endAngle), endAngle, maxRadius);
-            ArcCoordinates arc = getArcCoords();
+            ArcCoordinatesDto arc = getArcCoords();
             line(arc.x(), arc.y(), arc.xStart(), arc.yStart());
             line(arc.x(), arc.y(), arc.xEnd(), arc.yEnd());
         }
@@ -43,7 +60,7 @@ public final class CurveDemos {
     /** Random circles until a key is pressed (CircleDemo). */
     public void circleDemo() {
         frame.mainWindow("Circle Demonstration");
-        frame.statusLine("ESC Aborts - Press a Key to stop");
+        frame.statusLine(Constants.STOP_ANIMATION_HINT);
 
         int maxRadius = frame.maxY() / 10;
         while (!kbhit()) {
@@ -57,7 +74,7 @@ public final class CurveDemos {
     public void pieDemo() {
         frame.mainWindow("Pie Chart Demonstration");
 
-        Viewport vp = getViewSettings();
+        ViewportDto vp = getViewSettings();
         int centerX = (vp.right() - vp.left()) / 2;
         int centerY = (vp.bottom() - vp.top()) / 2 + 20;
         int radius = (vp.bottom() - vp.top()) / 3;
@@ -74,7 +91,8 @@ public final class CurveDemos {
 
         setFillStyle(FillPattern.SOLID, BgiColor.RED);
         pieSlice(centerX + 10, centerY - adjustAspect(10), 0, 90, radius);
-        label(centerX, centerY, labelRadius, 45, HorizontalAlignment.LEFT, VerticalAlignment.BOTTOM, "25 %");
+        label(centerX, centerY, labelRadius, 45, HorizontalAlignment.LEFT, VerticalAlignment.BOTTOM,
+                Constants.QUARTER_LABEL);
 
         setFillStyle(FillPattern.WIDE_DOT, BgiColor.GREEN);
         pieSlice(centerX, centerY, 90, 135, radius);
@@ -82,7 +100,8 @@ public final class CurveDemos {
 
         setFillStyle(FillPattern.INTERLEAVE, BgiColor.YELLOW);
         pieSlice(centerX - 10, centerY, 135, 225, radius);
-        label(centerX, centerY, labelRadius, 180, HorizontalAlignment.RIGHT, VerticalAlignment.CENTER, "25 %");
+        label(centerX, centerY, labelRadius, 180, HorizontalAlignment.RIGHT, VerticalAlignment.CENTER,
+                Constants.QUARTER_LABEL);
 
         setFillStyle(FillPattern.HATCH, BgiColor.BLUE);
         pieSlice(centerX, centerY, 225, 360, radius);
@@ -91,7 +110,17 @@ public final class CurveDemos {
         frame.pause();
     }
 
-    /** Writes a label at {@code labelRadius} from the center, at the given angle. */
+    /**
+     * Writes a label at {@code labelRadius} from the center, at the given angle.
+     *
+     * @param centerX x coordinate of the center
+     * @param centerY y coordinate of the center
+     * @param labelRadius distance from the center to the label
+     * @param degrees angle in degrees
+     * @param horizontal horizontal justification
+     * @param vertical vertical justification
+     * @param text text to draw
+     */
     private void label(int centerX, int centerY, int labelRadius, double degrees,
                        HorizontalAlignment horizontal, VerticalAlignment vertical, String text) {
         double radians = Math.toRadians(degrees);
@@ -101,7 +130,12 @@ public final class CurveDemos {
         outTextXY(x, y, text);
     }
 
-    /** Corrects a vertical distance according to the aspect ratio (adjasp macro). */
+    /**
+     * Corrects a vertical distance according to the aspect ratio (adjasp macro).
+     *
+     * @param y y coordinate, in pixels
+     * @return the corrected distance
+     */
     private int adjustAspect(int y) {
         return (int) (frame.aspectRatio() * y);
     }

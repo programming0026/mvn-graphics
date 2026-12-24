@@ -1,5 +1,7 @@
 package com.juniverse.graphics.text;
 
+import com.juniverse.graphics.util.Constants;
+
 import java.util.HashMap;
 import java.util.Map;
 
@@ -17,21 +19,31 @@ import java.util.Map;
  */
 public final class Cp437Glyphs {
 
+    /** Size. */
     private static final int SIZE = BitmapFont.GLYPH_SIZE;
+    /** On. */
     private static final char ON = '#';
+    /** Off. */
     private static final char OFF = '.';
 
     // Two-row accents for lowercase letters (the body starts at row 2).
     // The acute accent (á é í ó ú) is already in BitmapFont along with the rest of Spanish.
+    /** Grave. */
     private static final String[] GRAVE = {".##.....", "..##...."};
+    /** Circumflex. */
     private static final String[] CIRCUMFLEX = {"..##....", ".#..#..."};
+    /** Diaeresis. */
     private static final String[] DIAERESIS = {"##..##..", "........"};
+    /** Ring. */
     private static final String[] RING = {".###....", ".#.#...."};
 
     // One-row accents for capital letters.
+    /** Diaeresis upper. */
     private static final String DIAERESIS_UPPER = "##..##..";
+    /** Ring upper. */
     private static final String RING_UPPER = "..##....";
 
+    /** Glyphs. */
     private static final Map<Character, int[]> GLYPHS = new HashMap<>();
 
     static {
@@ -43,11 +55,15 @@ public final class Cp437Glyphs {
         addGreekAndMath();
     }
 
+    /** Utility class: it is not instantiated. */
     private Cp437Glyphs() {
     }
 
     /**
      * Glyph of the character, or {@code null} if it does not belong to this table.
+     *
+     * @param character character to process
+     * @return the rows
      */
     public static int[] glyph(char character) {
         return GLYPHS.get(character);
@@ -57,6 +73,7 @@ public final class Cp437Glyphs {
     // Codes 0x01..0x1F and 0x7F
     // ------------------------------------------------------------------
 
+    /** Adds the symbols of the control codes. */
     private static void addControlSymbols() {
         put('☺', "..####..", ".#....#.", "#.#..#.#", "#......#", "#.#..#.#", "#..##..#", ".#....#.", "..####..");
         put('☻', "..####..", ".######.", "##.##.##", "########", "##.##.##", "###..###", ".######.", "..####..");
@@ -96,6 +113,7 @@ public final class Cp437Glyphs {
     // Accented letters (the Spanish ones are already in BitmapFont)
     // ------------------------------------------------------------------
 
+    /** Adds the accented letters. */
     private static void addAccentedLetters() {
         lower('â', 'a', CIRCUMFLEX);
         lower('ä', 'a', DIAERESIS);
@@ -124,6 +142,7 @@ public final class Cp437Glyphs {
     // Ligatures, currencies and signs of 0x80..0xAF
     // ------------------------------------------------------------------
 
+    /** Adds the Latin symbols. */
     private static void addLatinSymbols() {
         put('æ', "........", "........", "###.##..", "...##.#.", ".######.", "#..##...", ".##.###.", "........");
         put('Æ', "..######", ".##.##..", "##..##..", "########", "##..##..", "##..##..", "##..####", "........");
@@ -146,6 +165,7 @@ public final class Cp437Glyphs {
     // Shading and blocks
     // ------------------------------------------------------------------
 
+    /** Adds the shades and blocks. */
     private static void addShadesAndBlocks() {
         stack('░', ".#...#..", 1, "...#...#", 1, ".#...#..", 1, "...#...#", 1,
                 ".#...#..", 1, "...#...#", 1, ".#...#..", 1, "...#...#", 1);
@@ -167,9 +187,10 @@ public final class Cp437Glyphs {
     // 3 and 4). Double line: two 1-pixel lines (columns or rows 2 and 5).
     // ------------------------------------------------------------------
 
+    /** Adds the box-drawing glyphs; {@code sv} and {@code dv} are the single and double vertical rows. */
     private static void addBoxDrawing() {
-        final String sv = "...##...";   // single vertical
-        final String dv = "..#..#..";   // double vertical
+        final String sv = "...##...";
+        final String dv = "..#..#..";
         final String none = "........";
         final String full = "########";
 
@@ -219,6 +240,10 @@ public final class Cp437Glyphs {
     // Greek letters and mathematical symbols of 0xE0..0xFD
     // ------------------------------------------------------------------
 
+    /**
+     * Adds the Greek letters and math symbols. The superscripts 3 and 1 are not in code page 437,
+     * but programs ported from Turbo C use them for exponents (for example x³).
+     */
     private static void addGreekAndMath() {
         put('α', "........", "........", ".###.##.", "##.###..", "##..#...", "##.###..", ".###.##.", "........");
         put('ß', "..###...", ".##.##..", ".##.##..", ".####...", ".##.##..", ".##..##.", ".##.##..", ".##.....");
@@ -250,7 +275,6 @@ public final class Cp437Glyphs {
         put('√', "....####", "....##..", "....##..", "....##..", "###.##..", ".##.##..", "..####..", "...###..");
         put('ⁿ', "####....", "##.##...", "##.##...", "##.##...", "........", "........", "........", "........");
         put('²', ".###....", "...##...", "..##....", ".##.....", "#####...", "........", "........", "........");
-        // not in code page 437, but programs ported from Turbo C use them for exponents (for example x³)
         put('³', ".##.....", "#..#....", "..#.....", "#..#....", ".##.....", "........", "........", "........");
         put('¹', "..#.....", ".##.....", "..#.....", "..#.....", ".###....", "........", "........", "........");
     }
@@ -259,10 +283,16 @@ public final class Cp437Glyphs {
     // Glyph construction
     // ------------------------------------------------------------------
 
-    /** Registers a glyph drawn with 8 rows of {@code '#'} and {@code '.'}. */
+    /**
+     * Registers a glyph drawn with 8 rows of {@code '#'} and {@code '.'}.
+     *
+     * @param character character to process
+     * @param rows rows to use
+     */
     private static void put(char character, String... rows) {
         if (rows.length != SIZE) {
-            throw new IllegalStateException("Glyph '" + character + "' must have " + SIZE + " rows");
+            throw new IllegalStateException(Constants.GLYPH_MESSAGE_PREFIX + character
+                    + "' must have " + SIZE + Constants.ROWS_MESSAGE_SUFFIX);
         }
         int[] glyph = new int[SIZE];
         for (int y = 0; y < SIZE; y++) {
@@ -274,6 +304,9 @@ public final class Cp437Glyphs {
     /**
      * Registers a glyph made of repeated rows: (row, repetitions) pairs,
      * for example {@code stack('┤', "...##...", 3, "#####...", 2, "...##...", 3)}.
+     *
+     * @param character character to process
+     * @param rowsAndCounts pairs of row and number of repetitions
      */
     private static void stack(char character, Object... rowsAndCounts) {
         String[] rows = new String[SIZE];
@@ -283,7 +316,8 @@ public final class Cp437Glyphs {
             int count = (Integer) rowsAndCounts[i + 1];
             for (int n = 0; n < count; n++) {
                 if (y >= SIZE) {
-                    throw new IllegalStateException("Glyph '" + character + "' has more than " + SIZE + " rows");
+                    throw new IllegalStateException(Constants.GLYPH_MESSAGE_PREFIX + character
+                            + "' has more than " + SIZE + Constants.ROWS_MESSAGE_SUFFIX);
                 }
                 rows[y++] = row;
             }
@@ -291,7 +325,13 @@ public final class Cp437Glyphs {
         put(character, rows);
     }
 
-    /** Accented lowercase: the accent takes rows 0 and 1, above the body of the base letter. */
+    /**
+     * Accented lowercase: the accent takes rows 0 and 1, above the body of the base letter.
+     *
+     * @param character character to process
+     * @param base base letter
+     * @param accent rows of the accent
+     */
     private static void lower(char character, char base, String[] accent) {
         int[] glyph = BitmapFont.glyph(base).clone();
         glyph[0] = parseRow(character, accent[0]);
@@ -302,6 +342,10 @@ public final class Cp437Glyphs {
     /**
      * Accented capital: the accent takes row 0 and the base letter is
      * compacted into rows 1..6 (its middle row is omitted).
+     *
+     * @param character character to process
+     * @param base base letter
+     * @param accent rows of the accent
      */
     private static void upper(char character, char base, String accent) {
         int[] source = BitmapFont.glyph(base);
@@ -316,16 +360,30 @@ public final class Cp437Glyphs {
         GLYPHS.put(character, glyph);
     }
 
-    /** Letter with cedilla: the full base letter and the cedilla in row 7. */
+    /**
+     * Letter with cedilla: the full base letter and the cedilla in row 7.
+     *
+     * @param character character to process
+     * @param base base letter
+     * @param mark rows of the cedilla
+     */
     private static void cedilla(char character, char base, String mark) {
         int[] glyph = BitmapFont.glyph(base).clone();
         glyph[SIZE - 1] = parseRow(character, mark);
         GLYPHS.put(character, glyph);
     }
 
+    /**
+     * Converts a row of a glyph into bits.
+     *
+     * @param character character to process
+     * @param row row index
+     * @return the bits
+     */
     private static int parseRow(char character, String row) {
         if (row.length() != SIZE) {
-            throw new IllegalStateException("Glyph '" + character + "' has a row that is not " + SIZE + " wide");
+            throw new IllegalStateException(Constants.GLYPH_MESSAGE_PREFIX + character
+                    + "' has a row that is not " + SIZE + " wide");
         }
         int bits = 0;
         for (int x = 0; x < SIZE; x++) {
@@ -333,7 +391,8 @@ public final class Cp437Glyphs {
             if (pixel == ON) {
                 bits |= 1 << x;
             } else if (pixel != OFF) {
-                throw new IllegalStateException("Glyph '" + character + "' has an invalid pixel: " + pixel);
+                throw new IllegalStateException(Constants.GLYPH_MESSAGE_PREFIX + character
+                        + "' has an invalid pixel: " + pixel);
             }
         }
         return bits;

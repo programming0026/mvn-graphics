@@ -1,29 +1,53 @@
 package com.juniverse.graphics.examples.bgidemo;
 
-import com.juniverse.graphics.dto.Viewport;
+import com.juniverse.graphics.dto.ViewportDto;
+import com.juniverse.graphics.enums.FontName;
+import com.juniverse.graphics.enums.HorizontalAlignment;
+import com.juniverse.graphics.enums.TextDirection;
+import com.juniverse.graphics.enums.VerticalAlignment;
+import com.juniverse.graphics.examples.util.Constants;
 import com.juniverse.graphics.text.CodePage437;
-import com.juniverse.graphics.text.FontName;
-import com.juniverse.graphics.text.HorizontalAlignment;
-import com.juniverse.graphics.text.TextDirection;
-import com.juniverse.graphics.text.VerticalAlignment;
 
-import static com.juniverse.graphics.api.Bgi.*;
+import static com.juniverse.graphics.api.Bgi.USER_CHAR_SIZE;
+import static com.juniverse.graphics.api.Bgi.getViewSettings;
+import static com.juniverse.graphics.api.Bgi.getX;
+import static com.juniverse.graphics.api.Bgi.getY;
+import static com.juniverse.graphics.api.Bgi.moveTo;
+import static com.juniverse.graphics.api.Bgi.outText;
+import static com.juniverse.graphics.api.Bgi.outTextXY;
+import static com.juniverse.graphics.api.Bgi.setTextJustify;
+import static com.juniverse.graphics.api.Bgi.setUserCharSize;
+import static com.juniverse.graphics.api.Bgi.textHeight;
+import static com.juniverse.graphics.api.Bgi.textWidth;
 
 /**
  * Text demonstrations: {@code TextDump} and {@code TextDemo}.
  */
 public final class TextDemos {
 
+    /** Cga sizes. */
     private static final int[] CGA_SIZES = {1, 3, 7, 3, 3, 2, 2, 2, 2, 2, 2};
+    /** Normal sizes. */
     private static final int[] NORMAL_SIZES = {1, 4, 7, 4, 4, 2, 2, 2, 2, 2, 2};
+    /** Demo sizes. */
     private static final int[] DEMO_SIZES = {1, 3, 7, 3, 4, 2, 2, 2, 2, 2, 2};
+    /** Character count. */
     private static final int CHARACTER_COUNT = 256;
+    /** Left margin. */
     private static final int LEFT_MARGIN = 2;
+    /** Top margin. */
     private static final int TOP_MARGIN = 3;
+    /** Line spacing. */
     private static final int LINE_SPACING = 3;
 
+    /** Frame. */
     private final DemoFrame frame;
 
+    /**
+     * Creates a new {@code TextDemos}.
+     *
+     * @param frame shared frame of the demonstration
+     */
     public TextDemos(DemoFrame frame) {
         this.frame = frame;
     }
@@ -43,7 +67,7 @@ public final class TextDemos {
     public void textDump() {
         for (FontName font : FontName.bgiFonts()) {
             frame.mainWindow(DemoFrame.FONT_NAMES.get(font.ordinal()) + " Character Set");
-            Viewport vp = getViewSettings();
+            ViewportDto vp = getViewSettings();
 
             setTextJustify(HorizontalAlignment.LEFT, VerticalAlignment.TOP);
             int windowWidth = vp.right() - vp.left();
@@ -74,12 +98,12 @@ public final class TextDemos {
     public void textDemo() {
         for (FontName font : FontName.bgiFonts()) {
             frame.mainWindow(DemoFrame.FONT_NAMES.get(font.ordinal()) + " Demonstration");
-            Viewport vp = getViewSettings();
+            ViewportDto vp = getViewSettings();
             int demoSize = DEMO_SIZES[font.ordinal()];
 
             frame.changeTextStyle(font, TextDirection.VERTICAL, demoSize);
             setTextJustify(HorizontalAlignment.CENTER, VerticalAlignment.BOTTOM);
-            outTextXY(2 * textWidth("M"), vp.bottom() - 2 * textHeight("M"), "Vertical");
+            outTextXY(2 * textWidth("M"), vp.bottom() - 2 * textHeight("M"), Constants.VERTICAL_LABEL);
 
             frame.changeTextStyle(font, TextDirection.HORIZONTAL, demoSize);
             setTextJustify(HorizontalAlignment.LEFT, VerticalAlignment.TOP);

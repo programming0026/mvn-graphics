@@ -1,14 +1,18 @@
 package com.juniverse.graphics.input;
 
-import com.juniverse.graphics.dto.Point;
+import com.juniverse.graphics.dto.PointDto;
+import com.juniverse.graphics.enums.ExtendedKey;
+import com.juniverse.graphics.enums.MouseEventKind;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+/** Tests of {@code Input}. */
 public class InputTest {
 
+    /** Verifies that extended keys are prefixed with zero. */
     @Test
     public void extendedKeysArePrefixedWithZero() {
         KeyboardBuffer keyboard = new KeyboardBuffer();
@@ -21,21 +25,23 @@ public class InputTest {
         assertFalse(keyboard.hasKey());
     }
 
+    /** Verifies that mouse keeps only last click unless queuing. */
     @Test
     public void mouseKeepsOnlyLastClickUnlessQueuing() {
         MouseTracker mouse = new MouseTracker();
         mouse.record(MouseEventKind.LEFT_BUTTON_DOWN, 1, 1);
         mouse.record(MouseEventKind.LEFT_BUTTON_DOWN, 2, 2);
-        assertEquals(new Point(2, 2), mouse.pollClick(MouseEventKind.LEFT_BUTTON_DOWN));
-        assertEquals(Point.NONE, mouse.pollClick(MouseEventKind.LEFT_BUTTON_DOWN));
+        assertEquals(new PointDto(2, 2), mouse.pollClick(MouseEventKind.LEFT_BUTTON_DOWN));
+        assertEquals(PointDto.NONE, mouse.pollClick(MouseEventKind.LEFT_BUTTON_DOWN));
 
         mouse.setQueueStatus(MouseEventKind.LEFT_BUTTON_DOWN, true);
         mouse.record(MouseEventKind.LEFT_BUTTON_DOWN, 3, 3);
         mouse.record(MouseEventKind.LEFT_BUTTON_DOWN, 4, 4);
-        assertEquals(new Point(3, 3), mouse.pollClick(MouseEventKind.LEFT_BUTTON_DOWN));
-        assertEquals(new Point(4, 4), mouse.pollClick(MouseEventKind.LEFT_BUTTON_DOWN));
+        assertEquals(new PointDto(3, 3), mouse.pollClick(MouseEventKind.LEFT_BUTTON_DOWN));
+        assertEquals(new PointDto(4, 4), mouse.pollClick(MouseEventKind.LEFT_BUTTON_DOWN));
     }
 
+    /** Verifies that mouse handler is invoked. */
     @Test
     public void mouseHandlerIsInvoked() {
         MouseTracker mouse = new MouseTracker();

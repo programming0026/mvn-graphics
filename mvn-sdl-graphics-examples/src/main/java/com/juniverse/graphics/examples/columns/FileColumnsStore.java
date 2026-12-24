@@ -1,7 +1,8 @@
 package com.juniverse.graphics.examples.columns;
 
-import com.juniverse.graphics.examples.dto.GameOptions;
-import com.juniverse.graphics.examples.dto.ScoreEntry;
+import com.juniverse.graphics.examples.dto.GameOptionsDto;
+import com.juniverse.graphics.examples.dto.ScoreEntryDto;
+import com.juniverse.graphics.examples.util.Constants;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -21,64 +22,88 @@ import java.util.Properties;
  */
 public final class FileColumnsStore implements ColumnsStore {
 
-    public static final GameOptions DEFAULT_OPTIONS = new GameOptions(1, 1, "Player");
+    /** Default options. */
+    public static final GameOptionsDto DEFAULT_OPTIONS = new GameOptionsDto(1, 1, "Player");
+    /** Max name length. */
     public static final int MAX_NAME_LENGTH = 21;
 
+    /** Logger of this class. */
     private static final Logger LOG = LoggerFactory.getLogger(FileColumnsStore.class);
 
+    /** File. */
     private final Path file;
 
+    /**
+     * Creates a new {@code FileColumnsStore}.
+     *
+     * @param file file to use
+     */
     public FileColumnsStore(Path file) {
         this.file = file;
     }
 
-    /** Default location: {@code columns.properties} in the user's home folder. */
+    /**
+     * Default location: {@code columns.properties} in the user's home folder.
+     *
+     * @return the store
+     */
     public static FileColumnsStore inUserHome() {
         return new FileColumnsStore(Path.of(System.getProperty("user.home"), ".sdl-graphics", "columns.properties"));
     }
 
+    /** {@inheritDoc} */
     @Override
-    public GameOptions loadOptions() {
+    public GameOptionsDto loadOptions() {
         Properties properties = read();
-        int level = number(properties, "level", DEFAULT_OPTIONS.level());
-        int speed = number(properties, "speed", DEFAULT_OPTIONS.speed());
-        String name = properties.getProperty("name", DEFAULT_OPTIONS.playerName());
-        return new GameOptions(clamp(level), clamp(speed), limitName(name));
+        int level = number(properties, Constants.LEVEL_KEY, DEFAULT_OPTIONS.level());
+        int speed = number(properties, Constants.SPEED_KEY, DEFAULT_OPTIONS.speed());
+        String name = properties.getProperty(Constants.NAME_KEY, DEFAULT_OPTIONS.playerName());
+        return new GameOptionsDto(clamp(level), clamp(speed), limitName(name));
     }
 
+    /** {@inheritDoc} */
     @Override
-    public void saveOptions(GameOptions options) {
+    public void saveOptions(GameOptionsDto options) {
         Properties properties = read();
-        properties.setProperty("level", Integer.toString(options.level()));
-        properties.setProperty("speed", Integer.toString(options.speed()));
-        properties.setProperty("name", limitName(options.playerName()));
+        properties.setProperty(Constants.LEVEL_KEY, Integer.toString(options.level()));
+        properties.setProperty(Constants.SPEED_KEY, Integer.toString(options.speed()));
+        properties.setProperty(Constants.NAME_KEY, limitName(options.playerName()));
         write(properties);
     }
 
+    /** {@inheritDoc} */
     @Override
     public TopTen loadTopTen() {
         Properties properties = read();
-        List<ScoreEntry> entries = new ArrayList<>();
+        List<ScoreEntryDto> entries = new ArrayList<>();
         for (int i = 0; i < TopTen.SIZE; i++) {
-            String name = properties.getProperty("top." + i + ".name");
+            String name = properties.getProperty(Constants.TOP_KEY_PREFIX + i + Constants.NAME_KEY_SUFFIX);
             if (name != null) {
-                entries.add(new ScoreEntry(limitName(name), Math.max(number(properties, "top." + i + ".points", 0), 0)));
+                int points = number(properties, Constants.TOP_KEY_PREFIX + i + Constants.POINTS_KEY_SUFFIX, 0);
+                entries.add(new ScoreEntryDto(limitName(name), Math.max(points, 0)));
             }
         }
         return entries.isEmpty() ? TopTen.defaults() : new TopTen(entries);
     }
 
+    /** {@inheritDoc} */
     @Override
     public void saveTopTen(TopTen topTen) {
         Properties properties = read();
-        List<ScoreEntry> entries = topTen.entries();
+        List<ScoreEntryDto> entries = topTen.entries();
         for (int i = 0; i < entries.size(); i++) {
-            properties.setProperty("top." + i + ".name", limitName(entries.get(i).name()));
-            properties.setProperty("top." + i + ".points", Integer.toString(entries.get(i).points()));
+            String key = Constants.TOP_KEY_PREFIX + i;
+            properties.setProperty(key + Constants.NAME_KEY_SUFFIX, limitName(entries.get(i).name()));
+            properties.setProperty(key + Constants.POINTS_KEY_SUFFIX, Integer.toString(entries.get(i).points()));
         }
         write(properties);
     }
 
+    /**
+     * Reads the properties file.
+     *
+     * @return the properties, empty if there is no file
+     */
     private Properties read() {
         Properties properties = new Properties();
         if (Files.isRegularFile(file)) {
@@ -91,6 +116,11 @@ public final class FileColumnsStore implements ColumnsStore {
         return properties;
     }
 
+    /**
+     * Saves the properties file.
+     *
+     * @param properties the properties
+     */
     private void write(Properties properties) {
         try {
             Path parent = file.toAbsolutePath().getParent();
@@ -98,13 +128,21 @@ public final class FileColumnsStore implements ColumnsStore {
                 Files.createDirectories(parent);
             }
             try (Writer writer = Files.newBufferedWriter(file, StandardCharsets.UTF_8)) {
-                properties.store(writer, "Columns");
+                properties.store(writer, Constants.COLUMNS_TITLE);
             }
         } catch (IOException e) {
             LOG.atWarn().setMessage("Could not write {}").addArgument(file).setCause(e).log();
         }
     }
 
+    /**
+     * Reads an integer property.
+     *
+     * @param properties the properties
+     * @param key key code
+     * @param fallback the fallback
+     * @return the value, or the fallback
+     */
     private static int number(Properties properties, String key, int fallback) {
         try {
             return Integer.parseInt(properties.getProperty(key, Integer.toString(fallback)).trim());
@@ -113,10 +151,22 @@ public final class FileColumnsStore implements ColumnsStore {
         }
     }
 
+    /**
+     * Limits an option to its valid range.
+     *
+     * @param value value to use
+     * @return the limited value
+     */
     private static int clamp(int value) {
         return Math.max(1, Math.min(value, GameSession.MAX_LEVEL));
     }
 
+    /**
+     * Cuts a player name to the maximum length.
+     *
+     * @param name name
+     * @return the shortened name
+     */
     private static String limitName(String name) {
         return name.length() > MAX_NAME_LENGTH ? name.substring(0, MAX_NAME_LENGTH) : name;
     }

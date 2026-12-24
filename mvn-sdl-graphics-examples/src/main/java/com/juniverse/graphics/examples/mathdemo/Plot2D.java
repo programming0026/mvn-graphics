@@ -1,17 +1,32 @@
 package com.juniverse.graphics.examples.mathdemo;
 
-import com.juniverse.graphics.color.BgiColor;
-import com.juniverse.graphics.dto.Point;
-import com.juniverse.graphics.style.FillPattern;
-import com.juniverse.graphics.text.FontName;
-import com.juniverse.graphics.text.HorizontalAlignment;
-import com.juniverse.graphics.text.TextDirection;
-import com.juniverse.graphics.text.VerticalAlignment;
+import com.juniverse.graphics.api.Bgi;
+import com.juniverse.graphics.dto.PointDto;
+import com.juniverse.graphics.enums.BgiColor;
+import com.juniverse.graphics.enums.FillPattern;
+import com.juniverse.graphics.enums.FontName;
+import com.juniverse.graphics.enums.HorizontalAlignment;
+import com.juniverse.graphics.enums.TextDirection;
+import com.juniverse.graphics.enums.VerticalAlignment;
 
 import java.math.BigDecimal;
 import java.math.MathContext;
 
-import static com.juniverse.graphics.api.Bgi.*;
+import static com.juniverse.graphics.api.Bgi.bar3d;
+import static com.juniverse.graphics.api.Bgi.closeGraph;
+import static com.juniverse.graphics.api.Bgi.getColor;
+import static com.juniverse.graphics.api.Bgi.getMaxX;
+import static com.juniverse.graphics.api.Bgi.getMaxY;
+import static com.juniverse.graphics.api.Bgi.getch;
+import static com.juniverse.graphics.api.Bgi.lineTo;
+import static com.juniverse.graphics.api.Bgi.moveTo;
+import static com.juniverse.graphics.api.Bgi.outTextXY;
+import static com.juniverse.graphics.api.Bgi.setColor;
+import static com.juniverse.graphics.api.Bgi.setFillStyle;
+import static com.juniverse.graphics.api.Bgi.setTextJustify;
+import static com.juniverse.graphics.api.Bgi.setTextStyle;
+import static com.juniverse.graphics.api.Bgi.textHeight;
+import static com.juniverse.graphics.api.Bgi.textWidth;
 
 /**
  * Port of {@code GRAFICA.H}: small library to graph functions in
@@ -36,15 +51,25 @@ public final class Plot2D {
     /** Separation in pixels between an axis tick and its number. */
     private static final int LABEL_GAP = 3;
 
+    /** Min x. */
     private double minX;
+    /** Max x. */
     private double maxX;
+    /** Min y. */
     private double minY;
+    /** Max y. */
     private double maxY;
+    /** Screen left. */
     private int screenLeft;
+    /** Screen right. */
     private int screenRight;
+    /** Screen top. */
     private int screenTop;
+    /** Screen bottom. */
     private int screenBottom;
+    /** Scale x. */
     private double scaleX;
+    /** Scale y. */
     private double scaleY;
 
     /** Equivalent to {@code ClosePlot2D}: waits for a key and closes the graphics window. */
@@ -56,6 +81,11 @@ public final class Plot2D {
     /**
      * Prepares the logical window, draws the axes and writes their values
      * (equivalent to {@code CoordenadasXY}).
+     *
+     * @param a smallest x of the graph
+     * @param b largest x of the graph
+     * @param yMin smallest y of the graph
+     * @param yMax largest y of the graph
      */
     public void drawCoordinates(double a, double b, double yMin, double yMax) {
         setLogicalWindow(a, yMin, b, yMax);
@@ -66,6 +96,11 @@ public final class Plot2D {
     /**
      * Defines the logical rectangle that occupies the whole screen (equivalent to
      * {@code VentanaLogica}).
+     *
+     * @param x1 x coordinate of the first point
+     * @param y1 y coordinate of the first point
+     * @param x2 x coordinate of the second point
+     * @param y2 y coordinate of the second point
      */
     public void setLogicalWindow(double x1, double y1, double x2, double y2) {
         screenLeft = 0;
@@ -80,19 +115,29 @@ public final class Plot2D {
         scaleY = (screenBottom - screenTop) / (maxY - minY);
     }
 
-    /** Converts a logical point to screen coordinates (equivalent to {@code Transforma}). */
-    public Point toScreen(double x, double y) {
+    /**
+     * Converts a logical point to screen coordinates (equivalent to {@code Transforma}).
+     *
+     * @param x x coordinate, in pixels
+     * @param y y coordinate, in pixels
+     * @return the screen point
+     */
+    public PointDto toScreen(double x, double y) {
         int screenX = (int) ((x - minX) * scaleX);
         int screenY = (int) ((screenBottom - screenTop) - (y - minY) * scaleY);
-        return new Point(screenX, screenY);
+        return new PointDto(screenX, screenY);
     }
 
     /**
      * Draws a point of the graph joined to the previous one (equivalent to
      * {@code Plot2D}). Points outside the screen are ignored.
+     *
+     * @param x x coordinate, in pixels
+     * @param y y coordinate, in pixels
+     * @param color color to use
      */
     public void plot(double x, double y, BgiColor color) {
-        Point point = toScreen(x, y);
+        PointDto point = toScreen(x, y);
         boolean visible = screenLeft < point.x() && point.x() < screenRight
                 && screenTop < point.y() && point.y() < screenBottom;
         if (!visible) {
@@ -106,27 +151,51 @@ public final class Plot2D {
         lineTo(point.x(), point.y());
     }
 
-    /** Draws a segment in logical coordinates (equivalent to {@code Line}). */
+    /**
+     * Draws a segment in logical coordinates (equivalent to {@code Line}).
+     *
+     * @param x0 x coordinate of the first end
+     * @param y0 y coordinate of the first end
+     * @param x1 x coordinate of the first point
+     * @param y1 y coordinate of the first point
+     * @param color color to use
+     */
     public void line(double x0, double y0, double x1, double y1, BgiColor color) {
         setColor(color);
-        Point start = toScreen(x0, y0);
-        Point end = toScreen(x1, y1);
-        com.juniverse.graphics.api.Bgi.line(start.x(), start.y(), end.x(), end.y());
+        PointDto start = toScreen(x0, y0);
+        PointDto end = toScreen(x1, y1);
+        Bgi.line(start.x(), start.y(), end.x(), end.y());
     }
 
-    /** Draws a rectangle in logical coordinates (equivalent to {@code Rectangle}). */
+    /**
+     * Draws a rectangle in logical coordinates (equivalent to {@code Rectangle}).
+     *
+     * @param x1 x coordinate of the first point
+     * @param y1 y coordinate of the first point
+     * @param x2 x coordinate of the second point
+     * @param y2 y coordinate of the second point
+     * @param color color to use
+     */
     public void rectangle(double x1, double y1, double x2, double y2, BgiColor color) {
         setColor(color);
-        Point corner1 = toScreen(x1, y1);
-        Point corner2 = toScreen(x2, y2);
-        com.juniverse.graphics.api.Bgi.rectangle(corner1.x(), corner1.y(), corner2.x(), corner2.y());
+        PointDto corner1 = toScreen(x1, y1);
+        PointDto corner2 = toScreen(x2, y2);
+        Bgi.rectangle(corner1.x(), corner1.y(), corner2.x(), corner2.y());
     }
 
-    /** Writes a text at a logical position (equivalent to {@code Letrero}). */
+    /**
+     * Writes a text at a logical position (equivalent to {@code Letrero}).
+     *
+     * @param x x coordinate, in pixels
+     * @param y y coordinate, in pixels
+     * @param message message to show
+     * @param color color to use
+     * @param direction direction to use
+     */
     public void label(double x, double y, String message, BgiColor color, TextDirection direction) {
         setTextStyle(FontName.DEFAULT, direction, 1);
         setColor(color);
-        Point point = toScreen(x, y);
+        PointDto point = toScreen(x, y);
         outTextXY(point.x(), point.y(), message);
     }
 
@@ -137,16 +206,28 @@ public final class Plot2D {
      * logical coordinates ({@code outtextxy(x, y, ...)}), so the
      * title ended up in the top-left corner. Here the
      * transformed position is used, which was the intention.
+     *
+     * @param x x coordinate, in pixels
+     * @param y y coordinate, in pixels
+     * @param message message to show
+     * @param color color to use
      */
     public void title(double x, double y, String message, BgiColor color) {
         setColor(color);
-        Point point = toScreen(x, y);
+        PointDto point = toScreen(x, y);
         setTextStyle(FontName.SMALL, TextDirection.HORIZONTAL, 4);
         setTextJustify(HorizontalAlignment.LEFT, VerticalAlignment.TOP);
         outTextXY(point.x(), point.y(), message);
     }
 
-    /** Blue background, frame, axes and ticks (equivalent to {@code Ejes}). */
+    /**
+     * Blue background, frame, axes and ticks (equivalent to {@code Ejes}).
+     *
+     * @param a smallest x of the graph
+     * @param b largest x of the graph
+     * @param yMin smallest y of the graph
+     * @param yMax largest y of the graph
+     */
     private void drawAxes(double a, double b, double yMin, double yMax) {
         setFillStyle(FillPattern.SOLID, BgiColor.BLUE);
         bar3d(0, 0, getMaxX(), getMaxY(), 0, false);
@@ -156,7 +237,14 @@ public final class Plot2D {
         drawTicks(a, b, yMin, yMax);
     }
 
-    /** Division ticks on both axes (equivalent to {@code Divisiones}). */
+    /**
+     * Division ticks on both axes (equivalent to {@code Divisiones}).
+     *
+     * @param a smallest x of the graph
+     * @param b largest x of the graph
+     * @param yMin smallest y of the graph
+     * @param yMax largest y of the graph
+     */
     private void drawTicks(double a, double b, double yMin, double yMax) {
         double deltaX = (b - a) / DIVISIONS;
         double deltaY = (yMax - yMin) / DIVISIONS;
@@ -179,12 +267,17 @@ public final class Plot2D {
      * the Y axis ones to the right of the tick and vertically centered, and the
      * 0 is written only once next to the origin. No number goes off the
      * screen.
+     *
+     * @param a smallest x of the graph
+     * @param b largest x of the graph
+     * @param yMin smallest y of the graph
+     * @param yMax largest y of the graph
      */
     private void drawAxisLabels(double a, double b, double yMin, double yMax) {
         double deltaX = (b - a) / DIVISIONS;
         double deltaY = (yMax - yMin) / DIVISIONS;
-        Point tickEnd = toScreen((b - a) / TICK_RATIO, 0);
-        Point origin = toScreen(0, 0);
+        PointDto tickEnd = toScreen((b - a) / TICK_RATIO, 0);
+        PointDto origin = toScreen(0, 0);
 
         setTextStyle(FontName.DEFAULT, TextDirection.HORIZONTAL, 1);
         setTextJustify(HorizontalAlignment.LEFT, VerticalAlignment.TOP);
@@ -194,7 +287,7 @@ public final class Plot2D {
         for (double x = a; x <= b; x += deltaX) {
             String text = formatNumber(x);
             int labelWidth = textWidth(text);
-            Point tick = toScreen(x, 0);
+            PointDto tick = toScreen(x, 0);
             int left = isZero(x) ? origin.x() + LABEL_GAP : tick.x() - labelWidth / 2;
             outTextXY(clamp(left, getMaxX() - labelWidth), tick.y() + LABEL_GAP, text);
         }
@@ -202,22 +295,39 @@ public final class Plot2D {
             if (isZero(y)) {
                 continue;
             }
-            Point tick = toScreen(0, y);
+            PointDto tick = toScreen(0, y);
             int top = clamp(tick.y() - labelHeight / 2, getMaxY() - labelHeight);
             outTextXY(tickEnd.x() + LABEL_GAP, top, formatNumber(y));
         }
     }
 
-    /** Adjusts a coordinate so that the text does not go off the screen. */
+    /**
+     * Adjusts a coordinate so that the text does not go off the screen.
+     *
+     * @param position position to adjust
+     * @param maxPosition largest position allowed
+     * @return the adjusted position
+     */
     private static int clamp(int position, int maxPosition) {
         return Math.max(LABEL_GAP, Math.min(maxPosition - LABEL_GAP, position));
     }
 
+    /**
+     * Tells whether a value is practically zero.
+     *
+     * @param value value to use
+     * @return {@code true} if it is
+     */
     private static boolean isZero(double value) {
         return Math.abs(value) < 1e-9;
     }
 
-    /** Number with 3 significant digits, without trailing zeros (like {@code gcvt}). */
+    /**
+     * Number with 3 significant digits, without trailing zeros (like {@code gcvt}).
+     *
+     * @param value value to use
+     * @return the text
+     */
     public static String formatNumber(double value) {
         if (isZero(value)) {
             return "0";

@@ -1,12 +1,15 @@
 package com.juniverse.graphics.examples;
 
 import com.juniverse.graphics.api.Bgi;
-import com.juniverse.graphics.dto.InputEvent;
-import com.juniverse.graphics.examples.dto.FunctionSample;
+import com.juniverse.graphics.dto.KeyTypedDto;
+import com.juniverse.graphics.enums.FontName;
+import com.juniverse.graphics.enums.TextDirection;
+import com.juniverse.graphics.examples.dto.FunctionSampleDto;
 import com.juniverse.graphics.examples.functionsamples.FunctionSamples;
 import com.juniverse.graphics.examples.functionsamples.TextConsole;
 import com.juniverse.graphics.examples.functionsamples.TextSamples;
 import com.juniverse.graphics.image.ImageIoFileStore;
+import com.juniverse.graphics.testing.FakeDisplay;
 import com.juniverse.graphics.testing.FakePlatform;
 import com.juniverse.graphics.text.FontRoutingRasterizer;
 import com.juniverse.graphics.window.WindowManager;
@@ -34,21 +37,27 @@ public class FunctionSamplesTest {
 
     /** Identifier that FakePlatform assigns to the first window. */
     private static final int FIRST_DISPLAY_ID = 1;
+    /** Key code of Escape. */
     private static final int ESC = 27;
+    /** Keys per sample. */
     private static final int KEYS_PER_SAMPLE = 1000;
+    /** Windows per sample. */
     private static final int WINDOWS_PER_SAMPLE = 3;
 
+    /** Directory. */
     @TempDir
     public Path directory;
 
+    /** Restores the state after each test. */
     @AfterEach
     public void tearDown() {
         System.clearProperty(TextSamples.USER_FONT_PROPERTY);
     }
 
+    /** Verifies that every sample runs to the end and closes its window. */
     @Test
     public void everySampleRunsToTheEndAndClosesItsWindow() {
-        for (FunctionSample sample : FunctionSamples.SAMPLES) {
+        for (FunctionSampleDto sample : FunctionSamples.SAMPLES) {
             FakePlatform platform = configure();
             pressKeys(platform, ' ', KEYS_PER_SAMPLE);
 
@@ -56,13 +65,14 @@ public class FunctionSamplesTest {
 
             assertFalse(Bgi.windowManager().hasOpenWindows(), sample.name());
             assertFalse(platform.displays().isEmpty(), sample.name());
-            assertTrue(platform.displays().stream().allMatch(FakePlatform.FakeDisplay::isClosed), sample.name());
+            assertTrue(platform.displays().stream().allMatch(FakeDisplay::isClosed), sample.name());
         }
     }
 
+    /** Verifies that escape ends a sample without exiting. */
     @Test
     public void escapeEndsASampleWithoutExiting() {
-        for (FunctionSample sample : FunctionSamples.SAMPLES) {
+        for (FunctionSampleDto sample : FunctionSamples.SAMPLES) {
             FakePlatform platform = configure();
             pressKeys(platform, (char) ESC, 1);
 
@@ -72,6 +82,7 @@ public class FunctionSamplesTest {
         }
     }
 
+    /** Verifies that install user font loads the chr file of the property. */
     @Test
     public void installUserFontLoadsTheChrFileOfTheProperty() throws IOException {
         Path file = directory.resolve("tiny.chr");
@@ -80,17 +91,18 @@ public class FunctionSamplesTest {
         FakePlatform platform = configure();
         pressKeys(platform, ' ', 5);
 
-        FunctionSample sample = FunctionSamples.samplesOf(FunctionSamples.TEXT).stream()
+        FunctionSampleDto sample = FunctionSamples.samplesOf(FunctionSamples.TEXT).stream()
                 .filter(candidate -> candidate.name().equals("installuserfont")).findFirst().orElseThrow();
 
         assertDoesNotThrow(() -> sample.body().run());
         assertFalse(Bgi.windowManager().hasOpenWindows());
     }
 
+    /** Verifies that samples are unique and every group fits in the menu. */
     @Test
     public void samplesAreUniqueAndEveryGroupFitsInTheMenu() {
         Set<String> names = new HashSet<>();
-        for (FunctionSample sample : FunctionSamples.SAMPLES) {
+        for (FunctionSampleDto sample : FunctionSamples.SAMPLES) {
             assertTrue(names.add(sample.name()), "Duplicated sample " + sample.name());
             assertTrue(FunctionSamples.CATEGORIES.contains(sample.category()), sample.name());
         }
@@ -100,9 +112,9 @@ public class FunctionSamplesTest {
         }
     }
 
+    /** The expected names are those of the {@code test/*.c} programs of SDL_bgi. */
     @Test
     public void everySdlBgiTestProgramHasASample() {
-        // test/*.c of SDL_bgi
         Set<String> expected = Set.of("arc", "bar", "bar3d", "circle", "cleardevice", "clearviewport", "closegraph",
                 "delay", "detectgraph", "drawpoly", "ellipse", "fillellipse", "fillpoly", "floodfill",
                 "getactivepage", "getarccoords", "getaspectratio", "getbkcolor", "getcolor", "getdefaultpalette",
@@ -112,7 +124,8 @@ public class FunctionSamplesTest {
                 "graphdefaults", "grapherrormsg", "graphresult", "imagesize", "initgraph", "installuserfont",
                 "kbhit", "line", "linerel", "lineto", "moverel", "moveto", "outtext", "outtextxy", "pieslice",
                 "putimage", "putpixel", "rectangle", "restorecrtmode", "sector", "setactivepage", "setallpalette",
-                "setaspectratio", "setbkcolor", "setcolor", "setfillpattern", "setfillstyle", "setgraphbufsize", "setgraphmode",
+                "setaspectratio", "setbkcolor", "setcolor", "setfillpattern", "setfillstyle", "setgraphbufsize",
+                "setgraphmode",
                 "setlinestyle", "setpalette", "settextjustify", "settextstyle", "setusercharsize", "setviewport",
                 "setvisualpage", "setwritemode", "textheight", "textwidth");
         Set<String> actual = new HashSet<>();
@@ -121,34 +134,37 @@ public class FunctionSamplesTest {
         assertEquals(expected, actual);
     }
 
+    /** The first key, {@code x}, is not a group and is ignored. */
     @Test
     public void menuChoosesAGroupAndASample() {
         FakePlatform platform = configure();
-        platform.enqueue(new InputEvent.KeyTyped(FIRST_DISPLAY_ID, 'x'));   // not a group: ignored
-        platform.enqueue(new InputEvent.KeyTyped(FIRST_DISPLAY_ID, '5'));
+        platform.enqueue(new KeyTypedDto(FIRST_DISPLAY_ID, 'x'));
+        platform.enqueue(new KeyTypedDto(FIRST_DISPLAY_ID, '5'));
 
         assertEquals(Optional.of(FunctionSamples.TEXT), FunctionSamples.chooseCategory());
         assertFalse(Bgi.windowManager().hasOpenWindows());
 
         platform = configure();
-        platform.enqueue(new InputEvent.KeyTyped(FIRST_DISPLAY_ID, 'c'));
+        platform.enqueue(new KeyTypedDto(FIRST_DISPLAY_ID, 'c'));
 
-        Optional<FunctionSample> sample = FunctionSamples.chooseSample(FunctionSamples.TEXT);
+        Optional<FunctionSampleDto> sample = FunctionSamples.chooseSample(FunctionSamples.TEXT);
         assertEquals("settextjustify", sample.orElseThrow().name());
         assertFalse(Bgi.windowManager().hasOpenWindows());
     }
 
+    /** Verifies that menu escape goes back. */
     @Test
     public void menuEscapeGoesBack() {
         FakePlatform platform = configure();
-        platform.enqueue(new InputEvent.KeyTyped(FIRST_DISPLAY_ID, ESC));
+        platform.enqueue(new KeyTypedDto(FIRST_DISPLAY_ID, ESC));
         assertTrue(FunctionSamples.chooseCategory().isEmpty());
 
         platform = configure();
-        platform.enqueue(new InputEvent.KeyTyped(FIRST_DISPLAY_ID, ESC));
+        platform.enqueue(new KeyTypedDto(FIRST_DISPLAY_ID, ESC));
         assertTrue(FunctionSamples.chooseSample(FunctionSamples.SHAPES).isEmpty());
     }
 
+    /** Verifies that samples that print in text mode use a console window. */
     @Test
     public void samplesThatPrintInTextModeUseAConsoleWindow() {
         assertEquals(2, windowsOpenedBy("closegraph"));
@@ -158,6 +174,7 @@ public class FunctionSamplesTest {
         assertEquals(1, windowsOpenedBy("setgraphmode"));
     }
 
+    /** Verifies that text console scrolls and wraps like the text mode. */
     @Test
     public void textConsoleScrollsAndWrapsLikeTheTextMode() {
         FakePlatform platform = configure();
@@ -173,6 +190,7 @@ public class FunctionSamplesTest {
         assertEquals(1, platform.displays().size());
     }
 
+    /** Verifies that set graph buf size returns the previous size and user char size acts at once. */
     @Test
     public void setGraphBufSizeReturnsThePreviousSizeAndUserCharSizeActsAtOnce() {
         configure();
@@ -180,8 +198,8 @@ public class FunctionSamplesTest {
         assertEquals(1000, Bgi.setGraphBufSize(4096));
         Bgi.initGraph(Bgi.DETECT, 0, "");
         try {
-            Bgi.setTextStyle(com.juniverse.graphics.text.FontName.TRIPLEX,
-                    com.juniverse.graphics.text.TextDirection.HORIZONTAL, 4);
+            Bgi.setTextStyle(FontName.TRIPLEX,
+                    TextDirection.HORIZONTAL, 4);
             int normal = Bgi.textWidth("Norm");
             Bgi.setUserCharSize(3, 1, 1, 1);
             assertEquals(3 * normal, Bgi.textWidth("Norm"), 3);
@@ -190,6 +208,7 @@ public class FunctionSamplesTest {
         }
     }
 
+    /** Blacking out an entry makes the line already drawn with it disappear. */
     @Test
     public void setPaletteRepaintsWhatIsOnScreen() {
         configure();
@@ -199,13 +218,14 @@ public class FunctionSamplesTest {
             Bgi.line(0, 0, 50, 0);
             int before = Bgi.getPixel(10, 0);
             assertEquals(Bgi.convertToRgb(1), Bgi.convertToRgb(before));
-            Bgi.setPalette(1, 0);   // blackout: the line already drawn disappears
+            Bgi.setPalette(1, 0);
             assertEquals(0, Bgi.convertToRgb(Bgi.getPixel(10, 0)));
         } finally {
             Bgi.closeGraph();
         }
     }
 
+    /** Verifies that main menu lists function samples. */
     @Test
     public void mainMenuListsFunctionSamples() {
         assertTrue(Main.EXAMPLES.stream().anyMatch(example -> example.title().equals("FunctionSamples")));
@@ -215,7 +235,7 @@ public class FunctionSamplesTest {
     private static int windowsOpenedBy(String name) {
         FakePlatform platform = configure();
         pressKeys(platform, ' ', KEYS_PER_SAMPLE);
-        FunctionSample sample = FunctionSamples.SAMPLES.stream()
+        FunctionSampleDto sample = FunctionSamples.SAMPLES.stream()
                 .filter(candidate -> candidate.name().equals(name)).findFirst().orElseThrow();
         sample.body().run();
         return platform.displays().size();
@@ -234,7 +254,7 @@ public class FunctionSamplesTest {
     private static void pressKeys(FakePlatform platform, char key, int count) {
         for (int display = FIRST_DISPLAY_ID; display < FIRST_DISPLAY_ID + WINDOWS_PER_SAMPLE; display++) {
             for (int i = 0; i < count; i++) {
-                platform.enqueue(new InputEvent.KeyTyped(display, key));
+                platform.enqueue(new KeyTypedDto(display, key));
             }
         }
     }

@@ -11,9 +11,19 @@ import java.nio.file.Path;
  */
 public interface ImageFileStore {
 
-    /** Reads an image from a file. */
+    /**
+     * Reads an image from a file.
+     *
+     * @param file file to use
+     * @return the value read
+     */
     BgiImage read(Path file) throws IOException;
 
-    /** Writes an image to a file; the format is deduced from the extension. */
+    /**
+     * Writes an image to a file; the format is deduced from the extension.
+     *
+     * @param file file to use
+     * @param image image to draw
+     */
     void write(Path file, BgiImage image) throws IOException;
 }

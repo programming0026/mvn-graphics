@@ -1,13 +1,13 @@
 package com.juniverse.graphics.api;
 
-import com.juniverse.graphics.dto.DisplaySpec;
-import com.juniverse.graphics.dto.WindowOptions;
+import com.juniverse.graphics.dto.DisplaySpecDto;
+import com.juniverse.graphics.dto.WindowOptionsDto;
+import com.juniverse.graphics.enums.FontName;
+import com.juniverse.graphics.enums.TextDirection;
 import com.juniverse.graphics.exception.FontLoadException;
 import com.juniverse.graphics.image.ImageIoFileStore;
 import com.juniverse.graphics.testing.FakePlatform;
-import com.juniverse.graphics.text.FontName;
 import com.juniverse.graphics.text.FontRoutingRasterizer;
-import com.juniverse.graphics.text.TextDirection;
 import com.juniverse.graphics.window.WindowManager;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -21,24 +21,29 @@ import java.nio.file.Path;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
+/** Tests of {@code UserFontApi}. */
 public class UserFontApiTest {
 
+    /** Directory. */
     @TempDir
     public Path directory;
 
+    /** Prepares the objects that each test uses. */
     @BeforeEach
     public void setUp() {
         FakePlatform platform = new FakePlatform();
         Bgi.configure(new WindowManager(() -> platform, FontRoutingRasterizer.standard(), new ImageIoFileStore(),
                 () -> { }, System::nanoTime));
-        Bgi.windowManager().openWindow(DisplaySpec.centered(200, 100, "test"), WindowOptions.DEFAULT);
+        Bgi.windowManager().openWindow(DisplaySpecDto.centeredOnScreen(200, 100, "test"), WindowOptionsDto.DEFAULT);
     }
 
+    /** Restores the state after each test. */
     @AfterEach
     public void tearDown() {
         Bgi.windowManager().closeAll();
     }
 
+    /** Verifies that install user font returns a code that set text style accepts. */
     @Test
     public void installUserFontReturnsACodeThatSetTextStyleAccepts() throws IOException {
         Path file = directory.resolve("tiny.chr");
@@ -55,6 +60,7 @@ public class UserFontApiTest {
         Bgi.outTextXY(10, 10, "!");
     }
 
+    /** Verifies that built in codes still work as numbers. */
     @Test
     public void builtInCodesStillWorkAsNumbers() {
         Bgi.setTextStyle(FontName.TRIPLEX.ordinal(), TextDirection.HORIZONTAL, 4);
@@ -63,6 +69,7 @@ public class UserFontApiTest {
         assertEquals(31, Bgi.textHeight("A"));
     }
 
+    /** Verifies that missing file and invalid code are reported. */
     @Test
     public void missingFileAndInvalidCodeAreReported() {
         String missing = directory.resolve("missing.chr").toString();

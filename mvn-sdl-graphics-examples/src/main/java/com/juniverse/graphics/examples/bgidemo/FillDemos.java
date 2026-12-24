@@ -1,15 +1,26 @@
 package com.juniverse.graphics.examples.bgidemo;
 
-import com.juniverse.graphics.dto.Point;
-import com.juniverse.graphics.dto.Viewport;
-import com.juniverse.graphics.style.FillPattern;
-import com.juniverse.graphics.text.HorizontalAlignment;
-import com.juniverse.graphics.text.VerticalAlignment;
+import com.juniverse.graphics.dto.PointDto;
+import com.juniverse.graphics.dto.ViewportDto;
+import com.juniverse.graphics.enums.FillPattern;
+import com.juniverse.graphics.enums.HorizontalAlignment;
+import com.juniverse.graphics.enums.VerticalAlignment;
 
+import com.juniverse.graphics.examples.util.Constants;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.function.IntConsumer;
 
-import static com.juniverse.graphics.api.Bgi.*;
+import static com.juniverse.graphics.api.Bgi.bar;
+import static com.juniverse.graphics.api.Bgi.fillPoly;
+import static com.juniverse.graphics.api.Bgi.getViewSettings;
+import static com.juniverse.graphics.api.Bgi.kbhit;
+import static com.juniverse.graphics.api.Bgi.outTextXY;
+import static com.juniverse.graphics.api.Bgi.rectangle;
+import static com.juniverse.graphics.api.Bgi.setColor;
+import static com.juniverse.graphics.api.Bgi.setFillPattern;
+import static com.juniverse.graphics.api.Bgi.setFillStyle;
+import static com.juniverse.graphics.api.Bgi.setTextJustify;
 
 /**
  * Fill demonstrations: {@code FillStyleDemo}, {@code FillPatternDemo}
@@ -33,10 +44,17 @@ public final class FillDemos {
             {0x00, 0x42, 0x24, 0x18, 0x18, 0x24, 0x42, 0x00}
     };
 
+    /** Polygon points. */
     private static final int POLYGON_POINTS = 6;
 
+    /** Frame. */
     private final DemoFrame frame;
 
+    /**
+     * Creates a new {@code FillDemos}.
+     *
+     * @param frame shared frame of the demonstration
+     */
     public FillDemos(DemoFrame frame) {
         this.frame = frame;
     }
@@ -55,30 +73,36 @@ public final class FillDemos {
         frame.pause();
     }
 
-    /** Random filled polygons until a key is pressed (PolyDemo). */
+    /**
+     * Random filled polygons until a key is pressed (PolyDemo). As in the original, the last
+     * point of each polygon takes the x of the first and the y of the second.
+     */
     public  void polyDemo() {
         frame.mainWindow("DrawPoly / FillPoly Demonstration");
-        frame.statusLine("ESC Aborts - Press a Key to stop");
+        frame.statusLine(Constants.STOP_ANIMATION_HINT);
 
         while (!kbhit()) {
             int color = 1 + frame.random(frame.maxColors() - 1);
             setFillStyle(FillPattern.fromCode(frame.random(10)), color);
             setColor(color);
 
-            List<Point> polygon = new ArrayList<>();
+            List<PointDto> polygon = new ArrayList<>();
             for (int i = 0; i < POLYGON_POINTS - 1; i++) {
-                polygon.add(new Point(frame.random(frame.maxX()), frame.random(frame.maxY())));
+                polygon.add(new PointDto(frame.random(frame.maxX()), frame.random(frame.maxY())));
             }
-            // Same as the original: the last point takes the x of the first and the y of the second.
-            polygon.add(new Point(polygon.get(0).x(), polygon.get(1).y()));
+            polygon.add(new PointDto(polygon.get(0).x(), polygon.get(1).y()));
             fillPoly(polygon);
         }
         frame.pause();
     }
 
-    /** 3x4 grid of boxes filled with style number 0..11. */
-    private static void drawBoxGrid(java.util.function.IntConsumer applyStyle) {
-        Viewport vp = getViewSettings();
+    /**
+     * 3x4 grid of boxes filled with style number 0..11.
+     *
+     * @param applyStyle action that selects a fill style by number
+     */
+    private static void drawBoxGrid(IntConsumer applyStyle) {
+        ViewportDto vp = getViewSettings();
         int w = 2 * ((vp.right() + 1) / 13);
         int h = 2 * ((vp.bottom() - 10) / 10);
         int x = w / 2;

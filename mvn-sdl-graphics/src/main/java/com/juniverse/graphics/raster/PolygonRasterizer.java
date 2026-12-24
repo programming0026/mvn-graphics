@@ -1,6 +1,6 @@
 package com.juniverse.graphics.raster;
 
-import com.juniverse.graphics.dto.Point;
+import com.juniverse.graphics.dto.PointDto;
 
 import java.util.Arrays;
 import java.util.List;
@@ -10,29 +10,33 @@ import java.util.List;
  */
 public final class PolygonRasterizer {
 
+    /** Utility class: it is not instantiated. */
     private PolygonRasterizer() {
     }
 
     /**
      * Generates the horizontal spans of the polygon's interior. The polygon is
      * closed automatically between the last and the first vertex.
+     *
+     * @param vertices vertices of the figure
+     * @param sink receiver of the generated pixels
      */
-    public static void fill(List<Point> vertices, SpanSink sink) {
+    public static void fill(List<PointDto> vertices, SpanSink sink) {
         int count = vertices.size();
         if (count < 3) {
             vertices.forEach(p -> sink.accept(p.y(), p.x(), p.x()));
             return;
         }
-        int minY = vertices.stream().mapToInt(Point::y).min().orElseThrow();
-        int maxY = vertices.stream().mapToInt(Point::y).max().orElseThrow();
+        int minY = vertices.stream().mapToInt(PointDto::y).min().orElseThrow();
+        int maxY = vertices.stream().mapToInt(PointDto::y).max().orElseThrow();
         double[] crossings = new double[count];
 
         for (int y = minY; y <= maxY; y++) {
             double scanY = y + 0.5;
             int found = 0;
             for (int i = 0; i < count; i++) {
-                Point a = vertices.get(i);
-                Point b = vertices.get((i + 1) % count);
+                PointDto a = vertices.get(i);
+                PointDto b = vertices.get((i + 1) % count);
                 if (a.y() == b.y()) {
                     continue;
                 }

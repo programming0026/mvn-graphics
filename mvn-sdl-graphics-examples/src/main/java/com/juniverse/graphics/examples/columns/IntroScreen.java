@@ -1,9 +1,17 @@
 package com.juniverse.graphics.examples.columns;
 
-import com.juniverse.graphics.color.BgiColor;
-import com.juniverse.graphics.style.FillPattern;
+import com.juniverse.graphics.enums.BgiColor;
+import com.juniverse.graphics.enums.FillPattern;
 
-import static com.juniverse.graphics.api.Bgi.*;
+import static com.juniverse.graphics.api.Bgi.bar;
+import static com.juniverse.graphics.api.Bgi.clearDevice;
+import static com.juniverse.graphics.api.Bgi.delay;
+import static com.juniverse.graphics.api.Bgi.fillEllipse;
+import static com.juniverse.graphics.api.Bgi.kbhit;
+import static com.juniverse.graphics.api.Bgi.rectangle;
+import static com.juniverse.graphics.api.Bgi.setBkColor;
+import static com.juniverse.graphics.api.Bgi.setColor;
+import static com.juniverse.graphics.api.Bgi.setFillStyle;
 
 /**
  * Opening animation ({@code pantalla}, {@code intro} and {@code entrada} of the original): the
@@ -12,23 +20,40 @@ import static com.juniverse.graphics.api.Bgi.*;
  */
 public final class IntroScreen {
 
+    /** Title size. */
     private static final int TITLE_SIZE = 5;
+    /** Title y. */
     private static final int TITLE_Y = 20;
+    /** Left part width. */
     private static final int LEFT_PART_WIDTH = 3 * 8 * TITLE_SIZE;
+    /** Left part stop x. */
     private static final int LEFT_PART_STOP_X = 180;
+    /** Right part stop x. */
     private static final int RIGHT_PART_STOP_X = LEFT_PART_STOP_X + LEFT_PART_WIDTH;
+    /** Slide step. */
     private static final int SLIDE_STEP = 4;
+    /** Stage left. */
     private static final int STAGE_LEFT = 240;
+    /** Stage top. */
     private static final int STAGE_TOP = 160;
+    /** Stage right. */
     private static final int STAGE_RIGHT = 370;
+    /** Stage bottom. */
     private static final int STAGE_BOTTOM = 370;
+    /** First jewel x. */
     private static final int FIRST_JEWEL_X = 250;
+    /** Jewel spacing. */
     private static final int JEWEL_SPACING = 20;
+    /** Drop start y. */
     private static final int DROP_START_Y = 210;
+    /** Drop end y. */
     private static final int DROP_END_Y = 310;
+    /** Final row y. */
     private static final int FINAL_ROW_Y = 290;
+    /** Blink milliseconds. */
     private static final int BLINK_MILLIS = 120;
 
+    /** Blink index. */
     private int blinkIndex;
 
     /** Plays the animation and waits for a key. */
@@ -39,6 +64,7 @@ public final class IntroScreen {
         waitForKey();
     }
 
+    /** Draws the background. */
     private void drawBackground() {
         setBkColor(BgiColor.BLACK);
         clearDevice();
@@ -62,7 +88,8 @@ public final class IntroScreen {
         int leftX = -LEFT_PART_WIDTH;
         int rightX = RIGHT_PART_STOP_X + (LEFT_PART_STOP_X + LEFT_PART_WIDTH);
         while (leftX < LEFT_PART_STOP_X || rightX > RIGHT_PART_STOP_X) {
-            Widgets.fill(leftX - SLIDE_STEP, TITLE_Y, leftX + LEFT_PART_WIDTH, TITLE_Y + 8 * TITLE_SIZE, BgiColor.BLACK);
+            Widgets.fill(leftX - SLIDE_STEP, TITLE_Y, leftX + LEFT_PART_WIDTH, TITLE_Y + 8 * TITLE_SIZE,
+                    BgiColor.BLACK);
             Widgets.fill(rightX, TITLE_Y, rightX + 4 * 8 * TITLE_SIZE + SLIDE_STEP, TITLE_Y + 8 * TITLE_SIZE,
                     BgiColor.BLACK);
             leftX = Math.min(leftX + SLIDE_STEP, LEFT_PART_STOP_X);
@@ -93,12 +120,27 @@ public final class IntroScreen {
         }
     }
 
+    /**
+     * Paints the column.
+     *
+     * @param x x coordinate, in pixels
+     * @param y y coordinate, in pixels
+     * @param kind kind of element
+     * @param fixedColor the fixed color
+     */
     private void paintColumn(int x, int y, int kind, BgiColor fixedColor) {
         for (int i = 0; i < ColumnsBoard.PIECE_SIZE; i++) {
-            JewelPainter.paint(x, y + i * JEWEL_SPACING, kind, fixedColor != null ? fixedColor : BgiColor.values()[kind]);
+            BgiColor color = fixedColor != null ? fixedColor : BgiColor.values()[kind];
+            JewelPainter.paint(x, y + i * JEWEL_SPACING, kind, color);
         }
     }
 
+    /**
+     * Erases the column.
+     *
+     * @param x x coordinate, in pixels
+     * @param y y coordinate, in pixels
+     */
     private void eraseColumn(int x, int y) {
         for (int i = 0; i < ColumnsBoard.PIECE_SIZE; i++) {
             JewelPainter.erase(x, y + i * JEWEL_SPACING);
