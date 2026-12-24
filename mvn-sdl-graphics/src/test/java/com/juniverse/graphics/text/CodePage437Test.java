@@ -64,4 +64,13 @@ public class CodePage437Test {
         }
         return bits;
     }
+
+    @Test
+    public void toCodeIsTheInverseOfToUnicode() {
+        for (int code = 1; code < 256; code++) {
+            // code 0 is drawn as a space, like code 32
+            assertEquals(code, CodePage437.toCode(CodePage437.toUnicode(code)), "code " + code);
+        }
+        assertEquals(-1, CodePage437.toCode('\u4e2d'));
+    }
 }

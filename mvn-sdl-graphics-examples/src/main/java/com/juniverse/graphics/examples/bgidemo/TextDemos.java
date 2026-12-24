@@ -41,7 +41,7 @@ public final class TextDemos {
      * before writing the one that no longer fits.
      */
     public void textDump() {
-        for (FontName font : FontName.values()) {
+        for (FontName font : FontName.bgiFonts()) {
             frame.mainWindow(DemoFrame.FONT_NAMES.get(font.ordinal()) + " Character Set");
             Viewport vp = getViewSettings();
 
@@ -72,7 +72,7 @@ public final class TextDemos {
 
     /** Shows each font vertically, horizontally and in several sizes (TextDemo). */
     public void textDemo() {
-        for (FontName font : FontName.values()) {
+        for (FontName font : FontName.bgiFonts()) {
             frame.mainWindow(DemoFrame.FONT_NAMES.get(font.ordinal()) + " Demonstration");
             Viewport vp = getViewSettings();
             int demoSize = DEMO_SIZES[font.ordinal()];

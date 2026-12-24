@@ -26,11 +26,9 @@ public class FireSimulationTest {
 
         assertEquals(FireEffect.FireSimulation.WIDTH, image.width());
         assertEquals(FireEffect.FireSimulation.HEIGHT, image.height());
-        // The rows above the simulated area never heat up.
         for (int x = 0; x < image.width(); x++) {
             assertEquals(BLACK, image.pixel(x, 0));
         }
-        // There is already fire in the lower rows.
         boolean burning = false;
         for (int x = 0; x < image.width(); x++) {
             burning |= image.pixel(x, image.height() - 1) != BLACK;

@@ -34,9 +34,30 @@ public final class FakePlatform implements Platform {
 
     @Override
     public void pollEvents(Consumer<InputEvent> consumer) {
+        // events for a window that is not open yet wait for it (a program can open several in a row)
+        Deque<InputEvent> waiting = new ArrayDeque<>();
         while (!pendingEvents.isEmpty()) {
-            consumer.accept(pendingEvents.poll());
+            InputEvent event = pendingEvents.poll();
+            if (displayOf(event) > displays.size()) {
+                waiting.add(event);
+            } else {
+                consumer.accept(event);
+            }
         }
+        pendingEvents.addAll(waiting);
+    }
+
+    private static int displayOf(InputEvent event) {
+        return switch (event) {
+            case InputEvent.KeyTyped e -> e.displayId();
+            case InputEvent.ExtendedKeyPressed e -> e.displayId();
+            case InputEvent.MouseMoved e -> e.displayId();
+            case InputEvent.MouseButtonChanged e -> e.displayId();
+            case InputEvent.CloseRequested e -> e.displayId();
+            case InputEvent.Resized e -> e.displayId();
+            case InputEvent.Exposed e -> e.displayId();
+            case InputEvent.QuitRequested e -> 0;
+        };
     }
 
     @Override

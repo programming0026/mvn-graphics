@@ -47,7 +47,7 @@ mvn compile exec:java      # abre el menú de ejemplos (com.juniverse.graphics.e
 
 ### Menú de ejemplos
 
-`Main` abre una ventana con los ejemplos numerados del 1 al 6:
+`Main` abre una ventana con los ejemplos numerados del 1 al 7:
 
 1. `DemoGraphics`
 2. `FireEffect`
@@ -55,6 +55,7 @@ mvn compile exec:java      # abre el menú de ejemplos (com.juniverse.graphics.e
 4. `FunctionGrapher`
 5. `SevenSegmentDisplay`
 6. `BgiDemo`
+ 7. `Columns`
 
 Al presionar un número, el menú se cierra y el ejemplo se ejecuta en su propia ventana.
 Al terminar el ejemplo, el menú vuelve a aparecer. ESC sale del programa. Para agregar un
@@ -71,9 +72,11 @@ también se vuelve al menú.
 com.juniverse.graphics.examples
 ├── Main         Menú de ejemplos
 ├── bgidemo      DemoGraphics (BgiDemo, DemoFrame y sus demostraciones)
+├── columns      Columns (COLUMS.CPP): tablero, partida, pantallas y almacenamiento
 ├── firedemo     (FireEffect)
+├── functionsamples  Los programas de prueba de SDL_bgi (`test/*.c`): uno por función BGI
 ├── mathdemo     Fourier y Grafica
-├── dto          Records: Example (entrada del menú), PaletteBox
+├── dto          Records: Example (entrada del menú), FunctionSample, PaletteBox
 └── exception    ExampleAbortedException
 ```
 
@@ -128,6 +131,8 @@ Para cambiar el nivel sin recompilar, use
 | `GRAFICA` | `Plot2D` | Mini biblioteca para graficar en coordenadas lógicas (ventana lógica, ejes, divisiones, etiquetas) |
 | `GRAFICA` | `FunctionGrapher` | Tabula una función y la grafica con `Plot2D`; la función se cambia en las constantes `FUNCTION` y `FUNCTION_NAME` |
 | `BGIDEMO` | `bgidemo.BgiDemo` | La demostración oficial de Borland: 20 pantallas con colores, paleta, píxeles, imágenes, barras, arcos, pasteles, líneas, fuentes, rellenos y polígonos |
+| `COLUMS` | `columns.Columns` | Juego de columnas de tres gemas que caen: se eliminan al alinear 3 o más iguales (horizontal o vertical) con caídas en cadena. Menú, opciones (dificultad y velocidad), nombre del jugador y Top Ten (se guardan en `~/.sdl-graphics/columns.properties`). Teclas: izquierda/derecha mueven, arriba rota, abajo acelera, `P` o AvPág pausa, ESC sale. Se omiten los `sound()` del original |
+| `test/*.c` de SDL_bgi | `functionsamples.FunctionSamples` | 79 programas pequeños, uno por función BGI (adaptados de la referencia de Borland C 3.1), agrupados en un submenú de 6 grupos: sistema gráfico, líneas y píxeles, formas, colores y rellenos, texto, pantalla/páginas/imágenes. Elija un grupo con un número y un programa con su letra; cada programa abre su ventana y espera teclas (ESC vuelve al menú) |
 
 Para ejecutar cada uno:
 
@@ -137,7 +142,35 @@ mvn compile exec:java -Dexec.mainClass=com.juniverse.graphics.examples.mathdemo.
 mvn compile exec:java -Dexec.mainClass=com.juniverse.graphics.examples.firedemo.FireEffect
 mvn compile exec:java -Dexec.mainClass=com.juniverse.graphics.examples.mathdemo.FunctionGrapher
 mvn compile exec:java -Dexec.mainClass=com.juniverse.graphics.examples.bgidemo.BgiDemo
+mvn compile exec:java -Dexec.mainClass=com.juniverse.graphics.examples.columns.Columns
 ```
+
+### Programas de prueba de SDL_bgi (`functionsamples`)
+
+Cada `test/*.c` se portó a un método de una clase por grupo (`SystemSamples`, `LineSamples`,
+`ShapeSamples`, `ColorSamples`, `TextSamples`, `ScreenSamples`), que usa `SampleRunner` y
+`SampleScreen` (los `midx`, `midy`, `getch` y `sprintf` de los originales). El registro
+`FunctionSamples.SAMPLES` lista los programas; para añadir uno se escribe su método y se agrega ahí.
+
+Diferencias con los originales (casi todo es idéntico):
+
+* **Modo texto:** `TextConsole` emula el modo texto de DOS (80x25, gris claro sobre negro, celdas de 8x16) en una
+  ventana gráfica, con `clear()` (`clrscr`) y `print(...)` (`printf`, con desplazamiento). La usan `closegraph`,
+  `detectgraph`, `graphresult`, `grapherrormsg` (que fuerza el error con un controlador inexistente, imprime el
+  mensaje y termina como el `exit(1)` original), `restorecrtmode` y `setgraphmode` (que vuelven a gráficos con
+  `setGraphMode`, que limpia la pantalla). Si el original pasa a modo texto cerrando los gráficos, se abre una
+  ventana nueva.
+* **`detectgraph`:** el original asigna `gdriver = 0` después de detectar, así que siempre imprime
+  `requests detection`; aquí se imprime el controlador detectado.
+* **`getdefaultpalette`:** la paleta de BGI son índices EGA y aquí son valores RGB; se imprime el valor RGB.
+* **`setgraphbufsize`:** se llama antes de abrir la ventana, como el original; la biblioteca solo recuerda el
+  valor y devuelve el anterior (4096 al inicio; el SDL_bgi original devuelve 0 porque no lo implementa).
+* **`setusercharsize`:** idéntico al original: tamaño 4 y la escala de usuario actúa de inmediato.
+* **`setpalette`/`setallpalette`:** idénticos: cambiar la paleta repinta lo que ya está en pantalla.
+* **`installuserfont`** carga `USER.CHR` del directorio de trabajo, o la ruta de `-Dbgi.userfont=<ruta>`; sin
+  el archivo (no se incluye: es de Borland) explica cómo proporcionarlo.
+* **`putimage`/`imagesize`** esperan 20 ms entre pasos de la animación (el original corría tan rápido como el DOS).
+* **`getpixel`** es idéntico a `putpixel` en el original; se conservan los dos.
 
 ### Diferencias con los originales
 
@@ -184,6 +217,8 @@ biblioteca.
 
 | Clase de prueba | Qué verifica |
 |-----------------|--------------|
-| `ExamplesSmokeTest` | Ejecuta `BgiDemo` (las 20 pantallas) y `FunctionGrapher` completos simulando teclas; ESC termina `BgiDemo` sin cerrar la aplicación; el menú lista los 6 ejemplos, devuelve el elegido y sale con ESC |
+| `ExamplesSmokeTest` | Ejecuta `BgiDemo` (las 20 pantallas) y `FunctionGrapher` completos simulando teclas; ESC termina `BgiDemo` sin cerrar la aplicación; el menú lista los 8 ejemplos, devuelve el elegido y sale con ESC; juega una partida de `Columns` con teclas simuladas y otra hasta que el tablero se llena |
+| `ColumnsBoardTest`, `GameSessionTest`, `TopTenTest`, `FileColumnsStoreTest` | Reglas de `Columns` sin dibujar: movimiento y rotación, búsqueda de líneas, caída en cadena, puntaje y nivel, Top Ten y persistencia |
 | `Plot2DTest` | Formato de las etiquetas de los ejes de `Plot2D` |
+| `FunctionSamplesTest` | Ejecuta los 79 programas de `functionsamples` con teclas simuladas (completos y terminados con ESC), carga una fuente `.CHR` desde `-Dbgi.userfont`, comprueba que hay un programa por cada `test/*.c` de SDL_bgi y el submenú de grupos y programas |
 | `FireSimulationTest` | Simulación de `FireEffect`: el fuego aparece abajo y las filas superiores siguen negras |

@@ -188,6 +188,41 @@ public final class GraphicsWindow implements SurfaceObserver {
     // General settings
     // ------------------------------------------------------------------
 
+    /**
+     * Changes the palette and repaints what is on the pages with the new colors, as the hardware
+     * palette of EGA/VGA did: the pixels keep their color index, so the ones that had a changed
+     * entry now show its new color ({@code setpalette}, {@code setallpalette}, {@code setrgbpalette}).
+     * Only the entries whose old color is not shared with another entry are repainted, because the
+     * pages store colors, not indices.
+     */
+    public void changePalette(java.util.function.Consumer<com.juniverse.graphics.color.Palette> change) {
+        com.juniverse.graphics.color.Palette palette = drawingState.palette();
+        int[] before = palette.entries();
+        change.accept(palette);
+        int[] after = palette.entries();
+        java.util.Map<Integer, Integer> replacements = new java.util.HashMap<>();
+        for (int i = 0; i < before.length; i++) {
+            // A color that two entries share (for example, after blacking out several entries) cannot
+            // be told apart on the pages: repainting it would also change the pixels of the other entry.
+            if (before[i] != after[i] && occurrences(before, before[i]) == 1) {
+                replacements.putIfAbsent(com.juniverse.graphics.color.ColorCode.OPAQUE | before[i],
+                        com.juniverse.graphics.color.ColorCode.OPAQUE | after[i]);
+            }
+        }
+        if (!replacements.isEmpty()) {
+            pages.remapColors(replacements);
+            surfaceChanged();
+        }
+    }
+
+    private static int occurrences(int[] entries, int rgb) {
+        int count = 0;
+        for (int entry : entries) {
+            count += entry == rgb ? 1 : 0;
+        }
+        return count;
+    }
+
     /** Restores all default values (equivalent to {@code graphdefaults}). */
     public void graphDefaults() {
         drawingState.reset();

@@ -11,6 +11,7 @@ import com.juniverse.graphics.dto.DisplaySpec;
 import com.juniverse.graphics.platform.Platform;
 import com.juniverse.graphics.dto.ScreenSize;
 import com.juniverse.graphics.text.GlyphRasterizer;
+import com.juniverse.graphics.text.UserFontRegistry;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -38,6 +39,9 @@ public final class WindowManager implements FrameScheduler {
 
     /** Identifier meaning there is no current window. */
     public static final int NO_CURRENT_WINDOW = -1;
+    /** Size of the internal graphics buffer in BGI ({@code setgraphbufsize}), in bytes. */
+    public static final int DEFAULT_GRAPH_BUFFER_SIZE = 4096;
+    private static final String NO_USER_FONTS = "This text engine does not support user fonts";
 
     private final Supplier<Platform> platformFactory;
     private final GlyphRasterizer glyphs;
@@ -51,6 +55,7 @@ public final class WindowManager implements FrameScheduler {
     private boolean processing;
     private boolean exitRequested;
     private GraphicsError pendingError = GraphicsError.OK;
+    private int graphBufferSize = DEFAULT_GRAPH_BUFFER_SIZE;
     private long lastFrameNanos;
 
     /**
@@ -130,6 +135,16 @@ public final class WindowManager implements FrameScheduler {
         return new GraphicsMode(GraphicsDriver.VGA, vgaHigh.number(), "VGA", spec.width(), spec.height());
     }
 
+    /**
+     * Remembers the size requested with {@code setgraphbufsize} and returns the previous one. There is
+     * no internal buffer to size here, so it only keeps the value, as BGI programs expect.
+     */
+    public int setGraphBufferSize(int size) {
+        int previous = graphBufferSize;
+        graphBufferSize = size;
+        return previous;
+    }
+
     /** Records an error that does not belong to any window (for example, a failed initGraph). */
     public void reportError(GraphicsError error) {
         pendingError = Objects.requireNonNull(error);
@@ -148,7 +163,15 @@ public final class WindowManager implements FrameScheduler {
         return find(currentId).map(GraphicsWindow::takeLastError).orElse(GraphicsError.NO_INIT_GRAPH);
     }
 
-    /** Current window. */
+    /** Registry of the user fonts ({@code installuserfont}) of the text engine. */
+    public UserFontRegistry userFonts() {
+        if (glyphs instanceof UserFontRegistry registry) {
+            return registry;
+        }
+        throw new UnsupportedOperationException(NO_USER_FONTS);
+    }
+
+    /** Window that receives the drawing calls. */
     public GraphicsWindow current() {
         return find(currentId).orElseThrow(NoCurrentWindowException::new);
     }

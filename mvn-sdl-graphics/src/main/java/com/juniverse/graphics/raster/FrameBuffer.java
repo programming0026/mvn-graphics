@@ -48,6 +48,16 @@ public final class FrameBuffer {
         pixels[y * width + x] = argb;
     }
 
+    /** Replaces colors: every pixel equal to a key of the map takes the value of that key. */
+    public void replaceColors(java.util.Map<Integer, Integer> replacements) {
+        for (int i = 0; i < pixels.length; i++) {
+            Integer replacement = replacements.get(pixels[i]);
+            if (replacement != null) {
+                pixels[i] = replacement;
+            }
+        }
+    }
+
     /** Fills the whole page with a color. */
     public void fill(int argb) {
         Arrays.fill(pixels, argb);

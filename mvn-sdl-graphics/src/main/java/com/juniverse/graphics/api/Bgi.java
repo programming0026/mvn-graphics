@@ -26,6 +26,8 @@ import com.juniverse.graphics.dto.LineSettings;
 import com.juniverse.graphics.style.LineStyle;
 import com.juniverse.graphics.style.PatternMask;
 import com.juniverse.graphics.style.RasterOperation;
+import com.juniverse.graphics.exception.FontLoadException;
+import com.juniverse.graphics.text.ChrFontDecoder;
 import com.juniverse.graphics.text.FontRoutingRasterizer;
 import com.juniverse.graphics.text.FontName;
 import com.juniverse.graphics.text.HorizontalAlignment;
@@ -40,6 +42,8 @@ import com.juniverse.graphics.dto.WindowOptions;
 
 import java.io.IOException;
 import java.io.UncheckedIOException;
+import java.nio.file.Files;
+import java.nio.file.InvalidPathException;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
@@ -327,6 +331,15 @@ public final class Bgi {
 
     public static void setAspectRatio(int xAspect, int yAspect) {
         state().setAspectRatio(new AspectRatio(xAspect, yAspect));
+    }
+
+    /**
+     * {@code setgraphbufsize}: sets the size of the internal graphics buffer and returns the previous
+     * one (4096 at first). It must be called before {@code initgraph}. There is no such buffer here, so
+     * the value is only remembered.
+     */
+    public static int setGraphBufSize(int bufferSize) {
+        return manager.setGraphBufferSize(bufferSize);
     }
 
     public static void showErrorBox(String message) {
@@ -627,6 +640,39 @@ public final class Bgi {
         window().text().setTextStyle(font, direction, charSize);
     }
 
+    /**
+     * {@code settextstyle} with a font code: 0..10 are the BGI fonts ({@link FontName#fromCode}) and
+     * the codes returned by {@link #installUserFont} select an installed {@code .CHR} font.
+     *
+     * @throws IllegalArgumentException if the code is not a BGI font or an installed font
+     */
+    public static void setTextStyle(int fontCode, TextDirection direction, int charSize) {
+        if (fontCode < FontName.USER.ordinal()) {
+            setTextStyle(FontName.fromCode(fontCode), direction, charSize);
+        } else if (manager.userFonts().hasUserFont(fontCode)) {
+            window().text().setUserFontStyle(fontCode, direction, charSize);
+        } else {
+            throw new IllegalArgumentException("Invalid font: " + fontCode);
+        }
+    }
+
+    /**
+     * {@code installuserfont}: loads a Borland {@code .CHR} stroke font and returns its code, to be
+     * used with {@link #setTextStyle(int, TextDirection, int)}. The first one is
+     * {@code FontName.USER.ordinal()} (11, {@code LAST_SPEC_FONT}).
+     *
+     * @throws FontLoadException if the file cannot be read, is not a valid font or there are too many
+     */
+    public static int installUserFont(String path) {
+        byte[] data;
+        try {
+            data = Files.readAllBytes(Path.of(path));
+        } catch (IOException | InvalidPathException e) {
+            throw new FontLoadException("Font file not found: " + path, e);
+        }
+        return manager.userFonts().installUserFont(new ChrFontDecoder().decode(data, path));
+    }
+
     public static void setTextJustify(HorizontalAlignment horizontal, VerticalAlignment vertical) {
         window().text().setTextJustify(horizontal, vertical);
     }
@@ -779,15 +825,15 @@ public final class Bgi {
     }
 
     public static void setAllPalette(int[] rgbEntries) {
-        state().palette().setAll(rgbEntries);
+        window().changePalette(palette -> palette.setAll(rgbEntries));
     }
 
     public static void setPalette(int colorNumber, int color) {
-        state().palette().setEntry(colorNumber, color);
+        window().changePalette(palette -> palette.setEntry(colorNumber, color));
     }
 
     public static void setRgbPalette(int colorNumber, int red, int green, int blue) {
-        state().palette().setRgb(colorNumber, red, green, blue);
+        window().changePalette(palette -> palette.setRgb(colorNumber, red, green, blue));
     }
 
     /** Creates an RGB color code (equivalent to {@code COLOR(r, g, b)}). */

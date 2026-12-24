@@ -10,6 +10,7 @@ import java.util.Map;
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -98,5 +99,12 @@ public class BitmapFontTest {
     private static FontSpec spec(int charSize) {
         return FontSpec.from(TextSettings.DEFAULT.withStyle(FontName.DEFAULT, TextDirection.HORIZONTAL, charSize),
                 CharScale.IDENTITY);
+    }
+
+    @Test
+    public void superscriptDigitsOutsideCodePage437AreDrawn() {
+        for (char digit : new char[] {'\u00b9', '\u00b2', '\u00b3'}) {
+            assertNotNull(Cp437Glyphs.glyph(digit), "missing glyph for " + digit);
+        }
     }
 }

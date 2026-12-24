@@ -22,6 +22,9 @@ public interface TextOperations {
     /** Changes font, direction and size. */
     void setTextStyle(FontName font, TextDirection direction, int charSize);
 
+    /** Selects an installed user font (code returned by {@code installuserfont}). */
+    void setUserFontStyle(int fontCode, TextDirection direction, int charSize);
+
     /** Changes the justification. */
     void setTextJustify(HorizontalAlignment horizontal, VerticalAlignment vertical);
 

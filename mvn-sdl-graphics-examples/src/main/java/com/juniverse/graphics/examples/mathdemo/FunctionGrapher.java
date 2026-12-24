@@ -28,7 +28,7 @@ public final class FunctionGrapher {
 
     /** Function to graph (equivalent to {@code float f(float)}). */
     private static final DoubleUnaryOperator FUNCTION = x -> x * x * x;
-    private static final String FUNCTION_NAME = "x³";
+    private static final String FUNCTION_NAME = "x^3";
 
     /**
      * Logical position of the title: top-left corner, away from the
@@ -52,7 +52,7 @@ public final class FunctionGrapher {
             return;
         }
         try {
-            setWindowTitle("SDL Graphics - Function grapher (GRAFICA.C)");
+            setWindowTitle("SDL Graphics - Function grapher");
             setWindowScaling(ScalingMode.KEEP_ASPECT);
 
             showTable();
@@ -67,7 +67,6 @@ public final class FunctionGrapher {
             }
             plot.close();
         } finally {
-            // If something fails before plot.close(), the window is also closed.
             closeGraph();
         }
     }

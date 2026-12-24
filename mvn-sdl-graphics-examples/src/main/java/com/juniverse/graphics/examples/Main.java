@@ -3,8 +3,10 @@ package com.juniverse.graphics.examples;
 import com.juniverse.graphics.color.BgiColor;
 import com.juniverse.graphics.examples.bgidemo.BgiDemo;
 import com.juniverse.graphics.examples.bgidemo.DemoGraphics;
+import com.juniverse.graphics.examples.columns.Columns;
 import com.juniverse.graphics.examples.dto.Example;
 import com.juniverse.graphics.examples.firedemo.FireEffect;
+import com.juniverse.graphics.examples.functionsamples.FunctionSamples;
 import com.juniverse.graphics.examples.mathdemo.FourierSeries;
 import com.juniverse.graphics.examples.mathdemo.FunctionGrapher;
 import com.juniverse.graphics.examples.mathdemo.SevenSegmentDisplay;
@@ -50,10 +52,14 @@ public final class Main {
             new Example("SevenSegmentDisplay", "Seven-segment display",
                     () -> SevenSegmentDisplay.main(NO_ARGUMENTS)),
             new Example("BgiDemo", "Official Borland BGI demonstration",
-                    () -> BgiDemo.main(NO_ARGUMENTS)));
+                    () -> BgiDemo.main(NO_ARGUMENTS)),
+            new Example("Columns", "Falling jewels puzzle",
+                    () -> Columns.main(NO_ARGUMENTS)),
+            new Example("FunctionSamples", "SDL_bgi test programs: one per BGI function",
+                    () -> FunctionSamples.main(NO_ARGUMENTS)));
 
     private static final int FIRST_ITEM_Y = 112;
-    private static final int ITEM_HEIGHT = 50;
+    private static final int ITEM_HEIGHT = 44;
     private static final int KEY_X = 60;
     private static final int TEXT_X = 130;
 

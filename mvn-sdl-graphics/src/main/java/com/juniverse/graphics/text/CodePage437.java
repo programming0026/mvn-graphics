@@ -64,6 +64,22 @@ public final class CodePage437 {
         return (char) value;
     }
 
+    /**
+     * Inverse of {@link #toUnicode(int)}: the DOS code of a character, or {@code -1} when code page 437
+     * has no such character. Plain ASCII keeps its code.
+     */
+    public static int toCode(char character) {
+        if (character > CONTROL_LIMIT - 1 && character < DELETE) {
+            return character;
+        }
+        for (int code = 0; code <= BYTE_MASK; code++) {
+            if (toUnicode(code) == character) {
+                return code;
+            }
+        }
+        return -1;
+    }
+
     /** Converts a sequence of DOS bytes (for example, a C string) to Unicode text. */
     public static String decode(byte[] bytes) {
         StringBuilder text = new StringBuilder(bytes.length);

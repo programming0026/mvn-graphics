@@ -36,12 +36,10 @@ public final class Plot2D {
     /** Separation in pixels between an axis tick and its number. */
     private static final int LABEL_GAP = 3;
 
-    // Logical window.
     private double minX;
     private double maxX;
     private double minY;
     private double maxY;
-    // Screen window and scale factors.
     private int screenLeft;
     private int screenRight;
     private int screenTop;

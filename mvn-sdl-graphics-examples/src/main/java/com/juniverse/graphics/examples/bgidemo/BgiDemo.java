@@ -36,7 +36,6 @@ public final class BgiDemo {
             setWindowScaling(ScalingMode.KEEP_ASPECT);
             runAll(frame);
         } catch (ExampleAbortedException e) {
-            // ESC or init error: ends without closing the application (it used to be exit()).
             LOG.atInfo()
                     .setMessage("BgiDemo ended early: {}")
                     .addArgument(e::getMessage)

@@ -270,6 +270,9 @@ registrarlo con `Bgi.configure(...)`.
 | `outtext`, `outtextxy` | `outText`, `outTextXY` |
 | `settextstyle(font, dir, size)` | `setTextStyle(FontName, TextDirection, size)` |
 | `settextjustify(h, v)` | `setTextJustify(HorizontalAlignment, VerticalAlignment)` |
+| `installuserfont(archivo)` | `installUserFont(ruta)` (devuelve el código de fuente) |
+| `settextstyle(codigo, dir, size)` con un código de `installuserfont` | `setTextStyle(int, TextDirection, size)` |
+| `setgraphbufsize(n)` | `setGraphBufSize(n)` (devuelve el tamaño anterior, 4096 al inicio; solo recuerda el valor) |
 | `setusercharsize`, `textwidth`, `textheight`, `gettextsettings` | `setUserCharSize`, `textWidth`, `textHeight`, `getTextSettings` |
 | `bgiout << ...; outstream()` | Use `String.format(...)` o `StringBuilder` con `outText(...)` |
 
@@ -380,9 +383,23 @@ depende del modo elegido con `setWindowScaling(...)`:
   de 8x8 como la de BGI: cada carácter mide `8 * charSize` píxeles. Incluye los 256
   caracteres de la página de códigos 437 de DOS: ASCII, letras acentuadas (á é ñ ü ç ...),
   símbolos (☺ ♥ ♪ ► ↑ ...), líneas para cuadros (│ ┤ ╔ ═ ╬ ...), bloques (░ ▒ ▓ █),
-  letras griegas y signos matemáticos (± ≥ ≤ ÷ √ ∞ ...). Las fuentes vectoriales de Borland (`.CHR`: TRIPLEX, SANS_SERIF, GOTHIC, ...) se
-  sustituyen por las fuentes lógicas de Java (Serif, SansSerif), rasterizadas sin
-  suavizado; para ellas `textWidth`/`textHeight` devuelven las medidas reales de esas fuentes.
+  letras griegas y signos matemáticos (± ≥ ≤ ÷ √ ∞ ...). Las 10 fuentes vectoriales de Borland (TRIPLEX, SMALL, SANS_SERIF, GOTHIC, SCRIPT,
+  SIMPLEX, TRIPLEX_SCRIPT, COMPLEX, EUROPEAN y BOLD) se dibujan con sus trazos originales,
+  tomados de las tablas de [SDL_bgi](https://sourceforge.net/projects/sdl-bgi/) (licencia zlib,
+  convertidas sin cambios a un formato binario compacto, `src/main/resources/fonts/*.fnt`; ver `NOTICE.txt`). Cada trazo se
+  escala con la magnificación de Turbo C (`charSize` 1..10, o `setUserCharSize` con
+  `charSize` 0) y se traza con Bresenham; `textWidth`/`textHeight` devuelven las métricas
+  de SDL_bgi (los descendentes pueden dibujarse por debajo de `textHeight`). Los motores
+  son `StrokeGlyphRasterizer` (trazos) y `BitmapGlyphRasterizer` (8x8); `AwtGlyphRasterizer`
+  queda como alternativa para otras fuentes.
+  `Bgi.installUserFont(ruta)` carga un archivo `.CHR` de Borland (`ChrFontDecoder`) y devuelve su
+  código (11, 12, ... hasta 20 fuentes); se selecciona con `Bgi.setTextStyle(codigo, dir, tamaño)`.
+  Para estas fuentes `charSize` 4 equivale a magnificación 1; el alto nominal es la altura de las mayúsculas más el descendente.
+  Un archivo ausente o inválido lanza `FontLoadException`.
+  `setUserCharSize(multX, divX, multY, divY)` actúa de inmediato sobre el estilo actual, como en Turbo C y
+  SDL_bgi: los factores son la magnificación (en las fuentes vectoriales, 1 es la altura nativa de la tabla,
+  que es la de `charSize` 4) sea cual sea el `charSize`, hasta el siguiente `setTextStyle`. Con `charSize` 0
+  sigue valiendo como antes.
   Los caracteres que una fuente no puede dibujar (por ejemplo, los de control) se muestran
   como `?` en lugar de un cuadro vacío.
 * **Caracteres de DOS:** en Turbo C un `char` era un byte de la página de códigos 437, pero
@@ -394,8 +411,13 @@ depende del modo elegido con `setWindowScaling(...)`:
   objeto inmutable `BgiImage`.
 * **`refreshBgi(l, t, r, b)`:** refresca la ventana completa (presentar una textura
   entera es igual de rápido que presentar una región).
-* **`printimage`, `installuserdriver`, `registerbgidriver`, `setgraphbufsize`:**
+* **`printimage`, `installuserdriver`, `registerbgidriver`:**
   no se implementaron porque WinBGI tampoco las soportaba o dependen de Windows.
+* **Paleta:** `setPalette`, `setAllPalette` y `setRgbPalette` repintan lo que ya está dibujado en todas las
+  páginas, como la paleta de hardware de EGA/VGA: los píxeles que usaban una entrada cambiada pasan a su
+  color nuevo. Como las páginas guardan colores ya resueltos, se reemplaza el color antiguo de cada entrada
+  cambiada. Si ese color lo comparten dos entradas (por ejemplo, tras ennegrecer varias) no se repinta,
+  porque no se puede distinguir a cuál pertenecía cada píxel.
 * **Errores de E/S** en `readImageFile`/`writeImageFile` lanzan `UncheckedIOException`
   (y además dejan `graphResult()` en `IO_ERROR`).
 * **Hilos:** todas las llamadas deben hacerse desde el mismo hilo (ver
@@ -420,6 +442,8 @@ mvn test
 | `PaletteTest` | Conversión de colores BGI/RGB, paleta y operación XOR |
 | `InputTest` | Teclas extendidas, cola de clics y manejadores del mouse |
 | `BitmapFontTest` | Fuente 8x8: tamaño de celda, píxeles de los glifos, escalado, caracteres del español y selección de motor por fuente |
+| `UserFontApiTest` | `installUserFont` y `setTextStyle` con códigos de fuente, errores de archivo y de código |
+| `StrokeFontTest` | Fuentes vectoriales de Borland y `.CHR`: formato binario, decodificador `.CHR`, fuentes de usuario, lectura de las tablas, métricas de `textWidth`/`textHeight` por `charSize`, tamaño de usuario, trazado y enrutado por fuente |
 | `ModeResolverTest` | `DETECT`, resolución de cada modo, errores de controlador/modo y rangos |
 | `GraphicsWindowTest` | Integración de una ventana completa sobre `FakePlatform`: dibujo, XOR, viewport, texto, imágenes, páginas, eventos, refresco, redimensionado y `setGraphMode` |
 

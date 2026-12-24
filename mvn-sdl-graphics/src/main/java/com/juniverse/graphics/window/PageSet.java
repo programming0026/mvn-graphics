@@ -48,6 +48,13 @@ public final class PageSet {
         }
     }
 
+    /** Replaces colors in every page: each key of the map becomes its value. */
+    public void remapColors(java.util.Map<Integer, Integer> replacements) {
+        for (FrameBuffer page : pages) {
+            page.replaceColors(replacements);
+        }
+    }
+
     /** Fills all pages with a color. */
     public void clearAll(int argb) {
         for (FrameBuffer page : pages) {

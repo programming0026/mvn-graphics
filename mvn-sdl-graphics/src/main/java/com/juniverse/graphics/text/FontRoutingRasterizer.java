@@ -13,28 +13,82 @@ import java.util.Objects;
  * It allows adding engines for new fonts without modifying the
  * existing classes (open/closed principle).
  */
-public final class FontRoutingRasterizer implements GlyphRasterizer {
+public final class FontRoutingRasterizer implements GlyphRasterizer, UserFontRegistry {
 
     private final Map<FontName, GlyphRasterizer> routes;
     private final GlyphRasterizer fallback;
+    private final UserFontRegistry userFonts;
 
     /**
      * @param routes   specific rasterizer for each font
      * @param fallback rasterizer for fonts without their own route
      */
     public FontRoutingRasterizer(Map<FontName, GlyphRasterizer> routes, GlyphRasterizer fallback) {
+        this(routes, fallback, null);
+    }
+
+    /**
+     * @param routes    specific rasterizer for each font
+     * @param fallback  rasterizer for fonts without their own route
+     * @param userFonts registry of the installed user fonts, or null if they are not supported
+     */
+    public FontRoutingRasterizer(Map<FontName, GlyphRasterizer> routes, GlyphRasterizer fallback,
+                                 UserFontRegistry userFonts) {
+        this.userFonts = userFonts;
         this.routes = routes.isEmpty() ? new EnumMap<>(FontName.class) : new EnumMap<>(routes);
         this.fallback = Objects.requireNonNull(fallback);
     }
 
-    /** Standard configuration: default font as a bitmap and the rest with AWT. */
+    /**
+     * Standard configuration: default font as a bitmap, Borland's stroke fonts from the
+     * bundled SDL_bgi tables (and the user fonts, as strokes), and AWT for any other font.
+     */
     public static FontRoutingRasterizer standard() {
-        return new FontRoutingRasterizer(Map.of(FontName.DEFAULT, new BitmapGlyphRasterizer()),
-                new AwtGlyphRasterizer());
+        Map<FontName, GlyphRasterizer> routes = new EnumMap<>(FontName.class);
+        routes.put(FontName.DEFAULT, new BitmapGlyphRasterizer());
+        StrokeFontLibrary library = new StrokeFontLibrary();
+        GlyphRasterizer strokes = new StrokeGlyphRasterizer(library);
+        for (FontName font : FontName.values()) {
+            if (font.isStroke() || font.isUser()) {
+                routes.put(font, strokes);
+            }
+        }
+        return new FontRoutingRasterizer(routes, new AwtGlyphRasterizer(), library);
     }
 
     @Override
     public TextMask render(String text, FontSpec spec) {
-        return routes.getOrDefault(spec.font(), fallback).render(text, spec);
+        return route(spec).render(text, spec);
+    }
+
+    @Override
+    public int textWidth(String text, FontSpec spec) {
+        return route(spec).textWidth(text, spec);
+    }
+
+    @Override
+    public int textHeight(String text, FontSpec spec) {
+        return route(spec).textHeight(text, spec);
+    }
+
+    @Override
+    public int installUserFont(StrokeFont font) {
+        return requireUserFonts().installUserFont(font);
+    }
+
+    @Override
+    public boolean hasUserFont(int code) {
+        return userFonts != null && userFonts.hasUserFont(code);
+    }
+
+    private UserFontRegistry requireUserFonts() {
+        if (userFonts == null) {
+            throw new UnsupportedOperationException("This text engine does not support user fonts");
+        }
+        return userFonts;
+    }
+
+    private GlyphRasterizer route(FontSpec spec) {
+        return routes.getOrDefault(spec.font(), fallback);
     }
 }

@@ -4,6 +4,8 @@ import com.juniverse.graphics.dto.WindowOptions;
 import com.juniverse.graphics.exception.NoCurrentWindowException;
 import com.juniverse.graphics.color.BgiColor;
 import com.juniverse.graphics.color.ColorCode;
+import com.juniverse.graphics.text.FontName;
+import com.juniverse.graphics.text.TextDirection;
 import com.juniverse.graphics.driver.GraphicsDriver;
 import com.juniverse.graphics.dto.GraphicsMode;
 import com.juniverse.graphics.dto.Point;
@@ -324,5 +326,70 @@ public class GraphicsWindowTest {
 
         assertEquals(GraphicsError.INVALID_MODE, manager.takeLastError());
         assertEquals(GraphicsError.OK, manager.takeLastError());
+    }
+
+    @Test
+    public void changingAPaletteEntryRepaintsThePixelsThatUseIt() {
+        window.shapes().putPixel(5, 5, BgiColor.BLUE.code());
+        window.shapes().putPixel(6, 5, BgiColor.GREEN.code());
+
+        window.changePalette(palette -> palette.setEntry(BgiColor.BLUE.code(), BgiColor.RED.code()));
+
+        assertEquals(ColorCode.OPAQUE | BgiColor.RED.defaultRgb(), window.pages().active().get(5, 5));
+        assertEquals(ColorCode.OPAQUE | BgiColor.GREEN.defaultRgb(), window.pages().active().get(6, 5));
+        // the pixel keeps its index: a later pixel drawn with BLUE has the new color too
+        window.shapes().putPixel(7, 5, BgiColor.BLUE.code());
+        assertEquals(window.pages().active().get(5, 5), window.pages().active().get(7, 5));
+    }
+
+    @Test
+    public void replacingTheWholePaletteRepaintsSwappedColors() {
+        window.shapes().putPixel(1, 1, BgiColor.BLUE.code());
+        window.shapes().putPixel(2, 1, BgiColor.GREEN.code());
+        int[] swapped = window.drawingState().palette().entries();
+        swapped[BgiColor.BLUE.code()] = BgiColor.GREEN.defaultRgb();
+        swapped[BgiColor.GREEN.code()] = BgiColor.BLUE.defaultRgb();
+
+        window.changePalette(palette -> palette.setAll(swapped));
+
+        assertEquals(ColorCode.OPAQUE | BgiColor.GREEN.defaultRgb(), window.pages().active().get(1, 1));
+        assertEquals(ColorCode.OPAQUE | BgiColor.BLUE.defaultRgb(), window.pages().active().get(2, 1));
+    }
+
+    @Test
+    public void aColorSharedByTwoEntriesIsNotRepainted() {
+        window.shapes().putPixel(3, 3, BgiColor.BLUE.code());
+        int[] original = window.drawingState().palette().entries();
+        window.changePalette(palette -> palette.setEntry(BgiColor.BLUE.code(), BgiColor.BLACK.code()));
+        assertEquals(ColorCode.OPAQUE, window.pages().active().get(3, 3));
+
+        // blue and black are now the same color: restoring blue must not turn the black background blue
+        window.changePalette(palette -> palette.setAll(original));
+
+        assertEquals(ColorCode.OPAQUE, window.pages().active().get(3, 3));
+        assertEquals(ColorCode.OPAQUE, window.pages().active().get(50, 50));
+    }
+
+    @Test
+    public void userCharSizeAppliesToTheCurrentStyleUntilTheNextSetTextStyle() {
+        window.text().setTextStyle(FontName.TRIPLEX, TextDirection.HORIZONTAL, 4);
+        int normal = window.text().textWidth("Norm");
+
+        window.text().setUserCharSize(1, 3, 1, 1);
+        int narrow = window.text().textWidth("Norm");
+        window.text().setUserCharSize(3, 1, 1, 1);
+        int wide = window.text().textWidth("Norm");
+        window.text().setTextStyle(FontName.TRIPLEX, TextDirection.HORIZONTAL, 4);
+
+        assertEquals(normal / 3, narrow, 1);
+        assertEquals(normal * 3, wide, 3);
+        assertEquals(normal, window.text().textWidth("Norm"));
+        assertEquals(31, window.text().textHeight("Norm"));
+    }
+
+    @Test
+    public void graphBufferSizeReturnsThePreviousValue() {
+        assertEquals(WindowManager.DEFAULT_GRAPH_BUFFER_SIZE, manager.setGraphBufferSize(1000));
+        assertEquals(1000, manager.setGraphBufferSize(WindowManager.DEFAULT_GRAPH_BUFFER_SIZE));
     }
 }

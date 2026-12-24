@@ -2,6 +2,12 @@ package com.juniverse.graphics.examples;
 
 import com.juniverse.graphics.api.Bgi;
 import com.juniverse.graphics.examples.bgidemo.BgiDemo;
+import com.juniverse.graphics.examples.columns.Columns;
+import com.juniverse.graphics.examples.columns.GameScreen;
+import com.juniverse.graphics.examples.columns.InMemoryColumnsStore;
+import com.juniverse.graphics.examples.columns.TopTen;
+import com.juniverse.graphics.examples.dto.GameOptions;
+import com.juniverse.graphics.input.ExtendedKey;
 import com.juniverse.graphics.examples.dto.Example;
 import com.juniverse.graphics.examples.mathdemo.FunctionGrapher;
 import com.juniverse.graphics.image.ImageIoFileStore;
@@ -12,8 +18,10 @@ import com.juniverse.graphics.window.WindowManager;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
+import java.util.Random;
 import java.util.List;
 import java.util.Optional;
+import java.util.concurrent.atomic.AtomicLong;
 
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -72,7 +80,7 @@ public class ExamplesSmokeTest {
     @Test
     public void menuListsAllMainExamplesInOrder() {
         assertEquals(List.of("DemoGraphics", "FireEffect", "FourierSeries", "FunctionGrapher",
-                        "SevenSegmentDisplay", "BgiDemo"),
+                        "SevenSegmentDisplay", "BgiDemo", "Columns", "FunctionSamples"),
                 Main.EXAMPLES.stream().map(Example::title).toList());
     }
 
@@ -93,6 +101,43 @@ public class ExamplesSmokeTest {
 
         assertTrue(Main.chooseExample().isEmpty());
         assertFalse(Bgi.windowManager().hasOpenWindows());
+    }
+
+    @Test
+    public void columnsPlaysAGameAndQuitsWithoutExiting() {
+        useFastClock();
+        platform.enqueue(new InputEvent.KeyTyped(FIRST_DISPLAY_ID, ' '));   // intro: any key
+        platform.enqueue(new InputEvent.KeyTyped(FIRST_DISPLAY_ID, 13));        // menu: new game
+        for (ExtendedKey key : new ExtendedKey[]{ExtendedKey.LEFT, ExtendedKey.RIGHT, ExtendedKey.UP, ExtendedKey.DOWN}) {
+            platform.enqueue(new InputEvent.ExtendedKeyPressed(FIRST_DISPLAY_ID, key));
+        }
+        platform.enqueue(new InputEvent.KeyTyped(FIRST_DISPLAY_ID, ESC));       // game: quit...
+        platform.enqueue(new InputEvent.KeyTyped(FIRST_DISPLAY_ID, 13));        // ...confirmed with Yes
+        platform.enqueue(new InputEvent.KeyTyped(FIRST_DISPLAY_ID, ESC));       // menu: exit
+
+        assertDoesNotThrow(() -> Columns.run(new InMemoryColumnsStore(), new Random(1)));
+        assertFalse(Bgi.windowManager().hasOpenWindows());
+    }
+
+    @Test
+    public void columnsGameEndsByItselfWhenTheBoardFillsUp() {
+        useFastClock();
+        Bgi.initGraph(Bgi.DETECT, Bgi.VGA, "");
+        try {
+            int points = new GameScreen(new GameOptions(1, 5, "Test"), TopTen.defaults(), new Random(3)).play();
+
+            assertTrue(points >= 0);
+        } finally {
+            Bgi.closeGraph();
+        }
+        assertFalse(Bgi.windowManager().hasOpenWindows());
+    }
+
+    /** Replaces the clock with one that advances 1 ms per reading, so the delays do not take real time. */
+    private void useFastClock() {
+        AtomicLong nanos = new AtomicLong();
+        Bgi.configure(new WindowManager(() -> platform, FontRoutingRasterizer.standard(),
+                new ImageIoFileStore(), () -> { }, () -> nanos.addAndGet(1_000_000L)));
     }
 
     private void pressKeys(int count) {

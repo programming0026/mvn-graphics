@@ -71,16 +71,16 @@ public final class SevenSegmentDisplay {
 
     /** On segments for each digit (equivalent to the switch of num()). */
     private static final List<Set<Segment>> DIGITS = List.of(
-            EnumSet.of(Segment.A, Segment.B, Segment.C, Segment.D, Segment.E, Segment.F),            // 0
-            EnumSet.of(Segment.B, Segment.C),                                                        // 1
-            EnumSet.of(Segment.A, Segment.B, Segment.D, Segment.E, Segment.G),                       // 2
-            EnumSet.of(Segment.A, Segment.B, Segment.C, Segment.D, Segment.G),                       // 3
-            EnumSet.of(Segment.B, Segment.C, Segment.F, Segment.G),                                  // 4
-            EnumSet.of(Segment.A, Segment.C, Segment.D, Segment.F, Segment.G),                       // 5
-            EnumSet.of(Segment.A, Segment.C, Segment.D, Segment.E, Segment.F, Segment.G),            // 6
-            EnumSet.of(Segment.A, Segment.B, Segment.C, Segment.G),                                  // 7
-            EnumSet.allOf(Segment.class),                                                            // 8
-            EnumSet.of(Segment.A, Segment.B, Segment.C, Segment.D, Segment.F, Segment.G));           // 9
+            EnumSet.of(Segment.A, Segment.B, Segment.C, Segment.D, Segment.E, Segment.F),
+            EnumSet.of(Segment.B, Segment.C),
+            EnumSet.of(Segment.A, Segment.B, Segment.D, Segment.E, Segment.G),
+            EnumSet.of(Segment.A, Segment.B, Segment.C, Segment.D, Segment.G),
+            EnumSet.of(Segment.B, Segment.C, Segment.F, Segment.G),
+            EnumSet.of(Segment.A, Segment.C, Segment.D, Segment.F, Segment.G),
+            EnumSet.of(Segment.A, Segment.C, Segment.D, Segment.E, Segment.F, Segment.G),
+            EnumSet.of(Segment.A, Segment.B, Segment.C, Segment.G),
+            EnumSet.allOf(Segment.class),
+            EnumSet.of(Segment.A, Segment.B, Segment.C, Segment.D, Segment.F, Segment.G));
 
     private SevenSegmentDisplay() {
     }
@@ -88,7 +88,7 @@ public final class SevenSegmentDisplay {
     public static void main(String[] args) {
         initGraph(DETECT, 0, "");
         try {
-            setWindowTitle("SDL Graphics - Seven-segment display (DISPLAY.C)");
+            setWindowTitle("SDL Graphics - Seven-segment display");
             setWindowScaling(ScalingMode.KEEP_ASPECT);
 
             setColor(OUTLINE_COLOR);

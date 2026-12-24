@@ -55,8 +55,7 @@ public final class FourierSeries {
     }
 
     public static void main(String[] args) {
-        int gdriver = DETECT, gmode = 0;
-        initGraph(gdriver, gmode, "");
+        initGraph(DETECT, 0, "");
         int errorCode = graphResult();
         if (errorCode != GR_OK) {
             LOG.atError()
@@ -66,7 +65,7 @@ public final class FourierSeries {
             return;
         }
         try {
-            setWindowTitle("SDL Graphics - Fourier series (FOURIER.C)");
+            setWindowTitle("SDL Graphics - Fourier series");
             setWindowScaling(ScalingMode.KEEP_ASPECT);
             run();
         } finally {
@@ -196,7 +195,7 @@ public final class FourierSeries {
                 break;
             }
             if (key == 0) {
-                getch(); // Extended key (arrows, F1...): ignored.
+                getch();
                 continue;
             }
             toggleCursor(charWidth, charHeight);

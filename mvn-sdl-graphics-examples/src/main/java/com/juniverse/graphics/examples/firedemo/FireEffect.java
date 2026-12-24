@@ -39,7 +39,7 @@ public final class FireEffect {
             return;
         }
         try {
-            setWindowTitle("SDL Graphics - Fire effect (FIRE.C)");
+            setWindowTitle("SDL Graphics - Fire effect");
             setWindowScaling(ScalingMode.KEEP_ASPECT);
 
             int[] palette = buildPalette();
